@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Readiness Assessment — Australia</title>
+<meta name="description" content="A free, private, browser-based tool to assess whether your business is ready to adopt AI. Conservative scoring, industry-specific checks, and a clear action plan. Australia-focused. Nothing you enter is stored or sent anywhere.">
+<meta name="theme-color" content="#070b12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Readiness Assessment — Australia">
+<meta property="og:description" content="Find out if your business is ready for AI. Private, browser-only, no sign-up. Conservative scoring with a clear action plan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b12'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f4b740' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8482f'/%3E%3C/svg%3E">
+<style>
+  :root{
+    /* Project Hail Mary palette: deep space, amber starlight, Astrophage red, HUD cyan */
+    --bg:#070b12; --bg2:#0a1019; --panel:#0e1622; --panel2:#131f2e; --line:#22303f;
+    --ink:#eaf0f7; --muted:#a7b8c8; --dim:#8ba0b4;
+    --amber:#f4b740; --amber2:#e0a12e; --cyan:#38d0c8; --red:#e8482f; --violet:#a78bfa;
+    --green:#3ecf8e; --orange:#fb923c; --amberband:#f4b740;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;position:relative;min-height:100vh}
+  canvas#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(900px 520px at 78% -8%,rgba(244,183,64,.10),transparent 60%),
+               radial-gradient(700px 500px at 8% 108%,rgba(232,72,47,.10),transparent 55%)}
+  a{color:var(--cyan)}
+  a.src{color:var(--cyan);font-size:11.5px;text-decoration:none;border-bottom:1px dotted var(--cyan)}
+  .skip{position:absolute;left:-999px;top:0;background:var(--amber);color:#04121a;padding:8px 14px;border-radius:8px;z-index:100}
+  .skip:focus{left:12px;top:12px}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px 90px}
+  /* privacy strip */
+  .privacy{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;text-align:center;
+    background:linear-gradient(90deg,rgba(56,208,200,.09),rgba(244,183,64,.09));border-bottom:1px solid var(--line);
+    font-size:12.2px;color:var(--muted);padding:9px 16px}
+  .privacy b{color:var(--ink)} .privacy .dot{color:var(--dim)}
+  header.top{display:flex;align-items:center;gap:14px;margin:26px 0 2px}
+  .logo{width:44px;height:44px;border-radius:11px;background:radial-gradient(circle at 35% 30%,#12203040,#070b12),conic-gradient(from 210deg,var(--amber),var(--red),var(--amber));
+    display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 18px rgba(244,183,64,.25)}
+  .logo::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+  h1{font-family:var(--mono);font-size:21px;margin:0;letter-spacing:1px;text-transform:uppercase}
+  h1 .sm{color:var(--amber)}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .card{background:linear-gradient(180deg,var(--panel),#0b131d);border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;margin-top:20px;box-shadow:0 10px 34px rgba(0,0,0,.35);position:relative}
+  .card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid rgba(244,183,64,.35);pointer-events:none}
+  .card::before{left:8px;top:8px;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+  .card::after{right:8px;bottom:8px;border-left:none;border-top:none;border-radius:0 0 4px 0}
+  .card h2{margin:0 0 4px;font-size:18px;font-family:var(--mono);letter-spacing:.5px}
+  .card p.lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+  label.fl{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 7px}
+  input[type=text],select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    padding:11px 12px;border-radius:10px;font-size:15px;outline:none}
+  input[type=text]:focus,select:focus{border-color:var(--amber)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .chip{border:1px solid var(--line);background:var(--panel2);padding:9px 14px;border-radius:999px;cursor:pointer;
+    font-size:13.5px;color:var(--muted);user-select:none;transition:.15s}
+  .chip:hover{border-color:var(--amber)}
+  .chip.on{background:rgba(244,183,64,.16);border-color:var(--amber);color:var(--ink);font-weight:600}
+  .chip[aria-disabled=true]{opacity:.85;cursor:default}
+  .modeToggle{display:flex;gap:10px;margin-top:6px}
+  .modeToggle .m{flex:1;border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:13px 14px;cursor:pointer;transition:.15s}
+  .modeToggle .m.on{border-color:var(--amber);background:rgba(244,183,64,.1)}
+  .modeToggle .m b{display:block;font-size:14px;margin-bottom:3px} .modeToggle .m span{font-size:12px;color:var(--muted)}
+  .intent{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:6px}
+  .intent .opt{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:14px;cursor:pointer;transition:.15s}
+  .intent .opt:hover{border-color:var(--amber)}
+  .intent .opt.on{border-color:var(--amber);background:rgba(244,183,64,.1)}
+  .intent .opt b{display:block;font-size:14px;margin-bottom:4px} .intent .opt span{font-size:12px;color:var(--muted)}
+  .btn{appearance:none;border:none;cursor:pointer;font-size:15px;font-weight:700;padding:12px 22px;border-radius:11px;
+    background:linear-gradient(135deg,var(--amber),var(--amber2));color:#1a1204;transition:.15s;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--amber)}
+  .btn.sm{padding:8px 14px;font-size:13px}
+  .rowbtns{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+  .layout{display:grid;grid-template-columns:238px 1fr;gap:22px;align-items:start}
+  .nav{position:sticky;top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+  .nav .navitem{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:12.7px;color:var(--muted)}
+  .nav .navitem:hover{background:var(--panel2)}
+  .nav .navitem.active{background:rgba(56,208,200,.14);color:var(--ink);font-weight:600}
+  .tick{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--dim);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .tick.done{background:var(--green);border-color:var(--green);color:#04121a}
+  .tick.sys{border-color:var(--violet);color:var(--violet)}
+  .progwrap{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+  .progbar{height:100%;background:linear-gradient(90deg,var(--amber),var(--cyan));width:0;transition:.3s}
+  .qcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:15px}
+  .qcard.deep{border-left:3px solid var(--violet);background:#141b28}
+  .qcard .qh{display:flex;gap:10px;align-items:flex-start}
+  .qcard .qnum{font-family:var(--mono);font-size:12px;color:var(--dim);font-weight:700;margin-top:2px;white-space:nowrap}
+  .qcard .qt{font-size:15px;font-weight:600;margin:0}
+  .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:6px;margin-left:7px;vertical-align:middle;font-family:var(--mono)}
+  .b-crit{background:rgba(232,72,47,.18);color:#ff9c86;box-shadow:0 0 10px rgba(232,72,47,.35)}
+  .b-deep{background:rgba(167,139,250,.16);color:#c4b5fd}
+  .b-health{background:rgba(56,208,200,.16);color:#8ff0ea}
+  .b-finance{background:rgba(62,207,142,.16);color:#8ff0bf}
+  .b-government{background:rgba(148,163,184,.2);color:#cbd5e1}
+  .b-retail{background:rgba(244,183,64,.16);color:#ffd98a}
+  .b-education{background:rgba(56,189,248,.16);color:#7dd3fc}
+  .b-profservices{background:rgba(251,146,60,.16);color:#fdba74}
+  .b-build{background:rgba(167,139,250,.16);color:#c4b5fd}
+  .b-tool{background:rgba(56,208,200,.16);color:#8ff0ea}
+  .why{font-size:12.6px;color:var(--muted);margin:9px 0 0;padding-left:12px;border-left:2px solid var(--line)}
+  .opts{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+  .opt-r{display:flex;align-items:center;gap:11px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:13.7px;transition:.12s}
+  .opt-r:hover{border-color:var(--amber);background:rgba(244,183,64,.05)}
+  .opt-r.sel{border-color:var(--amber);background:rgba(244,183,64,.12)}
+  .opt-r.aux{opacity:.9;font-size:13px}
+  .opt-r.aux .radio{border-style:dashed}
+  .opt-sep{height:1px;background:var(--line);margin:3px 0}
+  .radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--dim);flex:0 0 auto;position:relative}
+  .opt-r.sel .radio{border-color:var(--amber)}
+  .opt-r.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--amber)}
+  .opt-r.sel .chk{color:var(--amber);font-weight:800;margin-left:auto}
+  .secttitle{font-size:17px;margin:0 0 3px;font-family:var(--mono);letter-spacing:.5px}
+  .sectdesc{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .banner{background:rgba(244,183,64,.09);border:1px solid rgba(244,183,64,.3);color:#f7dca4;padding:10px 14px;border-radius:10px;font-size:12.8px;margin-bottom:16px}
+  .banner.v{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.32);color:#d6ccf7}
+  .banner.i{background:rgba(56,208,200,.09);border-color:rgba(56,208,200,.3);color:#a9ede8}
+  /* tooltips */
+  .tip{border-bottom:1px dotted var(--cyan);cursor:help;position:relative;outline-offset:2px}
+  .tip .tiptext{position:absolute;bottom:135%;left:0;transform:translateX(-8px);background:#050a12;border:1px solid var(--cyan);
+    color:var(--ink);padding:9px 11px;border-radius:9px;font-size:12px;font-weight:400;line-height:1.45;
+    width:250px;max-width:78vw;z-index:60;opacity:0;visibility:hidden;transition:.14s;box-shadow:0 10px 28px rgba(0,0,0,.6)}
+  .tip .tiptext::after{content:"";position:absolute;top:100%;left:16px;border:6px solid transparent;border-top-color:#050a12}
+  .tip:hover .tiptext,.tip:focus .tiptext,.tip:focus-visible .tiptext,.tip.show .tiptext{opacity:1;visibility:visible}
+  /* systems */
+  .systbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  .systbl th{text-align:left;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;padding:6px 6px}
+  .systbl td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
+  .systbl select,.systbl input{padding:7px 8px;font-size:12.5px;border-radius:8px}
+  .sys-score{font-weight:800;font-size:15px;font-family:var(--mono)}
+  .sysflag{font-size:10.5px;color:#ff9c86}
+  .rm{cursor:pointer;color:var(--dim);font-size:16px;border:none;background:none}
+  .rm:hover{color:var(--red)}
+  .syscards{display:none}
+  /* results */
+  .exsum{background:linear-gradient(180deg,rgba(56,208,200,.07),transparent);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:14px}
+  .gauges{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .gauges.one{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  .gauge{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
+  .gauge h3{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-family:var(--mono)}
+  .ring{position:relative;width:172px;height:172px;margin:10px auto 6px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .val .pct{font-size:38px;font-weight:800;line-height:1;font-family:var(--mono)}
+  .ring .val .bandlbl{font-size:12px;font-weight:700;margin-top:5px}
+  .ring .val .lvl{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .projline{font-size:12.5px;color:var(--cyan);margin-top:8px}
+  .gatewarn{background:rgba(232,72,47,.1);border:1px solid rgba(232,72,47,.42);color:#ff9c86;padding:8px 12px;border-radius:9px;font-size:12px;margin-top:10px;text-align:left;box-shadow:0 0 16px rgba(232,72,47,.15)}
+  .confbar{height:8px;background:var(--panel);border-radius:99px;overflow:hidden;width:160px;display:inline-block;vertical-align:middle}
+  .confbar>i{display:block;height:100%}
+  table.dim{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+  table.dim th,table.dim td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+  table.dim th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .mini{height:7px;background:var(--panel);border-radius:99px;overflow:hidden;width:96px;display:inline-block;vertical-align:middle}
+  .mini > i{display:block;height:100%;border-radius:99px}
+  .lvltag{font-size:10.5px;color:var(--dim);font-family:var(--mono)}
+  .pri{font-weight:700;font-size:11px;padding:2px 8px;border-radius:6px;font-family:var(--mono)}
+  .p-crit{background:rgba(232,72,47,.18);color:#ff9c86}
+  .p-high{background:rgba(251,146,60,.16);color:#fdba74}
+  .p-med{background:rgba(244,183,64,.14);color:#ffd98a}
+  .p-low{background:rgba(148,163,184,.14);color:#cbd5e1}
+  .p-unk{background:rgba(56,208,200,.14);color:#8ff0ea}
+  .rem-item{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;padding:13px 16px;margin-bottom:10px}
+  .rem-item.crit{border-left-color:var(--red);box-shadow:0 0 16px rgba(232,72,47,.1)}
+  .rem-item.high{border-left-color:var(--orange)}
+  .rem-item.med{border-left-color:var(--amber)}
+  .rem-item.low{border-left-color:var(--dim)}
+  .rem-item.unk{border-left-color:var(--cyan)}
+  .rem-item .rh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .rem-item .rt{font-weight:600;font-size:14px;margin:0}
+  .rem-item .rf{font-size:12.7px;color:var(--muted);margin:7px 0 0}
+  .rem-item .rmeta{font-size:11px;color:var(--dim);margin-top:6px;font-family:var(--mono)}
+  .phase{margin:12px 0 6px;font-size:15px;font-weight:700;color:var(--amber);font-family:var(--mono)}
+  .phase small{color:var(--muted);font-weight:400;font-size:12px;font-family:inherit}
+  .tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+  .tab{padding:8px 15px;border-radius:9px;border:1px solid var(--line);cursor:pointer;font-size:13px;color:var(--muted)}
+  .tab.on{background:var(--panel2);color:var(--ink);border-color:var(--amber)}
+  .hide{display:none}
+  .foot{color:var(--dim);font-size:11.5px;margin-top:24px;line-height:1.6}
+  .foot a{color:var(--cyan)}
+  .reglist{display:flex;flex-direction:column;gap:8px}
+  .regitem{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 13px}
+  .regitem b{font-size:13.5px} .regitem span{display:block;color:var(--muted);font-size:12.3px;margin-top:2px}
+  .ctxrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .ctxpill{font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;color:var(--muted)}
+  .ctxpill b{color:var(--ink)}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
+  @media(max-width:840px){.layout{grid-template-columns:1fr}.nav{position:static}.grid2,.intent,.gauges,.modeToggle{grid-template-columns:1fr}
+    .systbl{display:none}.syscards{display:block}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media print{.privacy,.tabs,.nav,.rowbtns,canvas#stars{display:none!important}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="privacy" role="note">
+  <span>🔒 <b>Private by design.</b> Everything runs in your browser — nothing you enter is stored, sent, or tracked.</span>
+  <span class="dot">•</span>
+  <span>General guidance only, <b>not legal advice</b>.</span>
+  <span class="dot">•</span>
+  <span>🇦🇺 Australia-focused.</span>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>AI Readiness <span class="sm">Assessment</span></h1>
+      <div class="sub">A clear, cautious read on whether your business is ready for AI — and what to fix first</div>
+    </div>
+  </header>
+  <main id="main">
+
+  <!-- SETUP -->
+  <div id="screen-setup">
+    <div class="card">
+      <h2>1 · About your business</h2>
+      <p class="lead">A few quick details so we ask the right questions and check you against the rules that apply to your industry. There are no accounts and no tracking.</p>
+      <div><label class="fl" for="bizSize">Approx. size</label>
+        <select id="bizSize">
+          <option>Micro (1–10)</option><option selected>Small (11–50)</option>
+          <option>Medium (51–200)</option><option>Large (201–1000)</option><option>Enterprise (1000+)</option>
+        </select></div>
+
+      <label class="fl">Your industry (choose all that apply — each adds sector-specific rules and checks)</label>
+      <div class="chips" id="industryChips" role="group" aria-label="Industry">
+        <div class="chip on" data-ind="general" role="button" tabindex="0" aria-disabled="true" aria-pressed="true">General</div>
+        <div class="chip" data-ind="healthcare" role="button" tabindex="0" aria-pressed="false">Healthcare</div>
+        <div class="chip" data-ind="finance" role="button" tabindex="0" aria-pressed="false">Finance / banking</div>
+        <div class="chip" data-ind="government" role="button" tabindex="0" aria-pressed="false">Government / public sector</div>
+        <div class="chip" data-ind="retail" role="button" tabindex="0" aria-pressed="false">Retail / e-commerce</div>
+        <div class="chip" data-ind="education" role="button" tabindex="0" aria-pressed="false">Education</div>
+        <div class="chip" data-ind="profservices" role="button" tabindex="0" aria-pressed="false">Professional services</div>
+      </div>
+
+      <label class="fl">What are you thinking of doing with AI?</label>
+      <div class="intent" id="intentGroup" role="radiogroup" aria-label="AI intent">
+        <div class="opt on" data-intent="both" role="radio" tabindex="0" aria-checked="true"><b>Both</b><span>Use ready-made AI tools <em>and</em> weigh up building your own.</span></div>
+        <div class="opt" data-intent="tool" role="radio" tabindex="0" aria-checked="false"><b>Use AI tools</b><span>Buy or subscribe to existing AI products.</span></div>
+        <div class="opt" data-intent="build" role="radio" tabindex="0" aria-checked="false"><b>Build your own AI</b><span>Develop and run AI models in-house.</span></div>
+      </div>
+
+      <label class="fl">How much do you want to answer?</label>
+      <div class="modeToggle" id="modeToggle" role="radiogroup" aria-label="Assessment length">
+        <div class="m on" data-mode="full" role="radio" tabindex="0" aria-checked="true"><b>Full assessment</b><span>The complete picture (roughly 60–80 questions, plus your systems).</span></div>
+        <div class="m" data-mode="quick" role="radio" tabindex="0" aria-checked="false"><b>Quick scan (~15)</b><span>A fast, provisional read on the essentials and must-fix items.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2 · How cautious should we be? <span class="badge b-deep">SHAPES YOUR SCORE</span></h2>
+      <p class="lead">These tell us how strict to be. The more sensitive your data and the lower your appetite for risk, the higher the bar — the safe way to approach AI.</p>
+      <div class="grid2">
+        <div><label class="fl" for="riskApp">Your appetite for risk</label>
+          <select id="riskApp">
+            <option value="conservative" selected>Cautious — safety first (recommended)</option>
+            <option value="balanced">Balanced</option>
+            <option value="growth">Bold — move faster, accept more risk</option>
+          </select></div>
+        <div><label class="fl" for="dataSens">How sensitive is the data AI would use?</label>
+          <select id="dataSens">
+            <option value="low">Low — no personal information</option>
+            <option value="moderate">Moderate — everyday personal information</option>
+            <option value="high" selected>High — health, financial or other sensitive information</option>
+            <option value="critical">Critical — large volumes of sensitive data or vulnerable people</option>
+          </select></div>
+      </div>
+      <div class="ctxrow" id="ctxPreview"></div>
+    </div>
+
+    <div class="rowbtns">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="startBtn">Start →</button>
+        <button class="btn ghost sm" id="loadBtn">Resume saved answers</button>
+        <input type="file" id="loadFile" accept="application/json,.json" style="display:none">
+      </div>
+      <span class="sub" id="qcount"></span>
+    </div>
+    <div class="foot" id="setupFoot"></div>
+  </div>
+
+  <!-- SURVEY -->
+  <div id="screen-survey" class="hide">
+    <div class="progwrap"><div class="progbar" id="topProg"></div></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+      <div class="sub" id="progLabel"></div>
+      <button class="btn ghost sm" id="saveBtn2">↓ Save my progress</button>
+    </div>
+    <div class="banner i" style="margin-bottom:14px">Tip: underlined words have a plain-English explanation — hover (or tap on a phone). Not sure about a question? Choose <b>“Not sure”</b> — it won’t unfairly hurt your score, and we’ll flag it as something to confirm.</div>
+    <div class="layout">
+      <div class="nav" id="dimNav"></div>
+      <div>
+        <div id="sectionHost"></div>
+        <div class="rowbtns">
+          <button class="btn ghost" id="backBtn">← Back</button>
+          <button class="btn" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="hide">
+    <div class="tabs" role="tablist">
+      <div class="tab on" data-tab="score" role="tab" tabindex="0">Your score</div>
+      <div class="tab" data-tab="dims" role="tab" tabindex="0">Strengths &amp; gaps</div>
+      <div class="tab" data-tab="sys" role="tab" tabindex="0">Your systems</div>
+      <div class="tab" data-tab="reg" role="tab" tabindex="0">Rules that apply</div>
+      <div class="tab" data-tab="rem" role="tab" tabindex="0">What to do next</div>
+    </div>
+
+    <div id="tab-score">
+      <div class="card">
+        <h2 id="resTitle">Your AI readiness</h2>
+        <p class="lead" id="resSub"></p>
+        <div class="exsum" id="exSum"></div>
+        <div class="gauges" id="gauges"></div>
+        <div id="confBox" style="margin-top:14px"></div>
+        <div id="gateBox"></div>
+        <div id="ctxBox" style="margin-top:16px"></div>
+      </div>
+    </div>
+    <div id="tab-dims" class="hide">
+      <div class="card"><h2>Where you're strong and where you're not</h2>
+        <p class="lead">A score and a simple maturity level (1 = just starting, 5 = mature) for each area, adjusted for how cautious you asked us to be.</p>
+        <div id="dimTableHost"></div></div>
+    </div>
+    <div id="tab-sys" class="hide">
+      <div class="card"><h2>Your systems</h2>
+        <p class="lead">How ready each of your systems is for AI, and any risks worth knowing about.</p>
+        <div id="sysResultHost"></div></div>
+    </div>
+    <div id="tab-reg" class="hide">
+      <div class="card"><h2>Rules and standards that apply to you</h2>
+        <p class="lead">Based on your industry and data. General guidance, not legal advice — confirm details with a professional. Links open official sources.</p>
+        <div id="regHost"></div></div>
+    </div>
+    <div id="tab-rem" class="hide">
+      <div class="card"><h2>What to do next</h2>
+        <p class="lead">A clear, ordered plan. The most urgent items come first — these are the ones holding your score back.</p>
+        <div id="remHost"></div></div>
+    </div>
+
+    <div class="rowbtns">
+      <button class="btn ghost" id="restartBtn">← Change my answers</button>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn ghost" id="saveBtn">↓ Save answers</button>
+        <button class="btn ghost" id="newBtn">Start over</button>
+        <button class="btn" id="pdfBtn">Download / print report</button>
+      </div>
+    </div>
+    <div class="foot" id="resultsFoot"></div>
+  </div>
+  </main>
+  <div class="foot" id="globalFoot"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   AI READINESS ASSESSMENT — public, private, self-contained (no CDNs).
+   Project Hail Mary theme. Australia, 2026 rules.
+   ===================================================================== */
+const CONTENT_DATE="August 2026";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+// grammar helpers
+function plural(n,one,many){return n+" "+(n===1?one:(many||one+"s"));}
+function andList(a){a=a.filter(Boolean);if(a.length<=1)return a.join("");if(a.length===2)return a[0]+" and "+a[1];return a.slice(0,-1).join(", ")+", and "+a[a.length-1];}
+const ORG="your organisation";
+
+// -------- glossary + tooltips --------
+const GLOSSARY={
+ "MFA":"Multi-factor authentication — asking for a second proof of identity (like a code on your phone) as well as a password.",
+ "encryption":"Scrambling data so it's unreadable to anyone without the key — protecting it even if it is stolen or intercepted.",
+ "data lineage":"A record of where data came from and how it has been changed along the way, so you can trust and trace it.",
+ "shadow AI":"Staff quietly using AI tools on their own, without the organisation knowing or approving.",
+ "hallucination":"When AI gives a confident answer that is actually false or made up.",
+ "drift":"When an AI model slowly becomes less accurate over time as the real world changes around it.",
+ "MLOps":"The tools and routines for reliably building, releasing and maintaining AI models — like a production line for AI.",
+ "de-identify":"Removing personal details from data so individuals can no longer be identified.",
+ "PIA":"Privacy Impact Assessment — a structured check of how a project affects people's privacy.",
+ "APPs":"Australian Privacy Principles — the core rules in the Privacy Act for handling personal information.",
+ "Notifiable Data Breaches":"A legal scheme requiring you to report serious data breaches to the regulator and the people affected.",
+ "automated decision-making":"Decisions made wholly or partly by software rather than by a person.",
+ "SaMD":"Software as a Medical Device — software that can be regulated like a medical device when it informs clinical care.",
+ "ARTG":"Australian Register of Therapeutic Goods — the official list of medical products approved for use in Australia.",
+ "APRA":"The Australian Prudential Regulation Authority — the regulator for banks, insurers and super funds.",
+ "CPS 230":"An APRA rule (in force since July 2025) requiring financial firms to manage operational risk, including their technology and AI suppliers.",
+ "CPS 234":"An APRA rule requiring financial firms to keep strong information-security protections in place.",
+ "PCI-DSS":"The global security standard for safely handling payment-card data.",
+ "SOCI Act":"The Security of Critical Infrastructure Act — obligations for organisations that run nationally important services.",
+ "PSPF":"Protective Security Policy Framework — the Australian Government's rules for protecting official information.",
+ "ISM":"Information Security Manual — the Australian Government's detailed cyber-security guidance.",
+ "prompt injection":"A trick where hidden instructions buried in text make an AI behave in unintended, unsafe ways.",
+ "least privilege":"Giving each person or system only the access they genuinely need — and nothing more.",
+ "ground truth":"Verified, known-correct examples used to teach and test an AI model.",
+ "single source of truth":"One agreed, authoritative record for each thing (like a customer), instead of conflicting copies.",
+ "data residency":"The physical country where your data is stored.",
+ "total cost of ownership":"The full cost of something over its life — not just the purchase price, but running, support and upkeep.",
+ "AI6":"Australia's six voluntary AI-safety practices: accountability, risk management, human oversight, transparency, privacy & data governance, and continuous improvement.",
+ "API":"A standard connection that lets software systems talk to each other automatically.",
+ "legal professional privilege":"The legal protection that keeps confidential lawyer–client communications private.",
+ "data minimisation":"Only collecting and using the personal data you genuinely need.",
+ "master data":"The core reference records about key things like customers, products or patients.",
+ "Chief AI Officer":"A senior person formally accountable for how the organisation uses AI.",
+ "AI impact assessment":"A structured review of an AI system's risks and effects, done before it is used.",
+ "responsible lending":"Legal duties to lend only where it is suitable and won't cause harm to the borrower.",
+ "operational risk":"The risk of loss from failed processes, systems, people or outside events.",
+ "explainable":"Able to show, in understandable terms, why an AI reached a particular result.",
+ "bias":"When an AI systematically treats some groups of people less favourably than others.",
+ "data breach":"When information is lost, stolen, or accessed by someone who shouldn't have it.",
+ "encryption at rest":"Keeping stored data scrambled and unreadable without the key.",
+ "cross-border":"Sending or storing data in another country, which brings extra legal duties."
+};
+function tipify(s){
+ return String(s).replace(/\[\[([^\]]+)\]\]/g,(m,inner)=>{
+  let disp=inner,key=inner; if(inner.indexOf("::")>-1){const p=inner.split("::");disp=p[0];key=p[1];}
+  const def=GLOSSARY[key]; if(!def) return esc(disp);
+  return `<span class="tip" tabindex="0" role="note" aria-label="${esc(disp)}: ${esc(def)}">${esc(disp)}<span class="tiptext">${esc(def)}</span></span>`;
+ });
+}
+function stripTips(s){ return String(s).replace(/\[\[([^\]]+)\]\]/g,(m,inner)=>inner.indexOf("::")>-1?inner.split("::")[0]:inner); }
+
+// -------- answer scales [label,score] ; special: "unsure","na" --------
+const U=["Not sure",  "unsure"], NA=["Not applicable","na"];
+const MAT=[["No, not at all",0],["A bit, but informally",40],["Partly in place",70],["Yes, fully in place and written down",100]];
+const CONF=[["No",0],["Somewhat",50],["Yes, and we can prove it",100]];
+const YNP=[["No",0],["Working on it",55],["Yes",100]];
+const EXTENT=[["Not at all",0],["A little",40],["Mostly",70],["Fully",100]];
+const MAT5=[["Just starting — little or nothing yet",0],["Developing — some effort, not consistent",25],["Defined — a written, agreed way of doing it",50],["Managed — measured and enforced",75],["Optimised — refined and improved over time",100]];
+
+const DIMS={
+  strategy:{label:"Strategy & Business Value",desc:"Is AI tied to a real business need, with a clear owner and realistic expectations?"},
+  data:{label:"Data Foundations",desc:"How good, complete and trustworthy is the data AI would rely on?"},
+  privacy:{label:"Privacy & Personal Data",desc:"Are you handling personal information lawfully and keeping it under control?"},
+  security:{label:"Security",desc:"Is your data (and any AI) protected from breaches, leaks and misuse?"},
+  reg:{label:"Rules & Compliance",desc:"Are you meeting the obligations that apply to your industry and to AI?"},
+  gov:{label:"AI Oversight & Accountability",desc:"Who owns AI, what are the rules, and how are risks watched?"},
+  ethics:{label:"Responsible & Fair AI",desc:"Human oversight, fairness, honesty about AI, and guarding against wrong answers."},
+  change:{label:"People & Change",desc:"Are your people and ways of working ready to adopt and trust AI?"},
+  vendor:{label:"AI Suppliers & Contracts",desc:"Are you protected when relying on outside AI providers?"},
+  talent:{label:"Skills",desc:"Do you have — or can you get — the skills to use or build AI safely?"},
+  infra:{label:"Technology & Operations",desc:"Can your technology actually connect to, run and support AI reliably?"},
+  lifecycle:{label:"Keeping AI Healthy",desc:"Staying accurate, safe and accountable after AI goes live."},
+  finance:{label:"Budget & Return",desc:"Have you budgeted realistically for the full, ongoing cost of AI?"},
+  systems:{label:"Your Systems",desc:"How AI-ready your actual technology systems are, based on your list."}
+};
+
+const ML="Where does this sit today, honestly?";
+const Q=[
+// STRATEGY
+{id:"s1",dim:"strategy",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Have you pinned down the specific business problems you want AI to solve?",
+ why:"AI bought without a clear problem to solve is the most common way money and goodwill get wasted.",
+ fix:"Hold a short workshop to agree 2–3 valuable, lower-risk uses for AI, each with a clear measure of success, before you buy or build anything.",opts:MAT},
+{id:"s1d",dim:"strategy",tier:"deep",parent:"s1",tracks:["tool","build"],w:2,q:"How well do you rank possible AI uses by value, risk and how do-able they are?",why:ML,
+ fix:"Use a simple scorecard (value vs. effort vs. risk) to rank ideas, and revisit it each quarter.",opts:MAT5},
+{id:"s2",dim:"strategy",tier:"core",tracks:["tool","build"],w:2,q:"Is there a senior sponsor and a clear budget owner for AI?",
+ why:"Without senior ownership, AI efforts stall and no one is answerable for the results or the risks.",
+ fix:"Name a senior sponsor and a budget owner with the authority to approve, pause or stop AI work.",opts:MAT},
+{id:"s3",dim:"strategy",tier:"core",tracks:["tool","build"],w:2,q:"Have you agreed what success looks like — the expected payoff — for each use?",
+ why:"You can't tell whether AI is working, or worth continuing, without a before-and-after measure.",
+ fix:"For each use, set a starting measure (time, cost, error rate) and a target, and agree how you'll track it.",opts:MAT},
+{id:"s4",dim:"strategy",tier:"core",tracks:["tool","build"],w:2,q:"Does leadership expect AI to support your people rather than replace them, and accept that it can be wrong?",
+ why:"Over-high expectations lead to over-reliance, too little checking, and a backlash when AI makes a mistake.",
+ fix:"Frame the payoff around helping staff work better, and set the expectation that AI needs human checking.",opts:CONF},
+{id:"s5",dim:"strategy",tier:"core",quick:true,tracks:["build"],w:3,q:"Have you genuinely weighed up building your own AI versus simply buying a proven product?",
+ why:"Building is far more expensive and risky than buying. Most organisations should exhaust the 'buy' option first.",
+ fix:"Write down why an off-the-shelf product can't meet the need. If you can't make that case, buying is the safer choice.",opts:MAT},
+
+// DATA
+{id:"d1",dim:"data",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Do you have a list of where your important business data actually lives?",
+ why:"You can't protect, manage or use data you can't find. Unknown data is unmanaged risk.",
+ fix:"Make a simple inventory: what data you hold, where it sits, who owns it, and how sensitive it is.",opts:MAT},
+{id:"d1d",dim:"data",tier:"deep",parent:"d1",tracks:["tool","build"],w:2,q:"How mature is your [[master data::master data]] cataloguing, with a named owner for each dataset?",why:ML,
+ fix:"Give each key dataset a named owner and keep a living catalogue of what it is, how sensitive it is, and what it means.",opts:MAT5},
+{id:"d2",dim:"data",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Do you know how good your key data is — how accurate, complete and consistent — and keep an eye on it?",
+ why:"AI magnifies data problems: feed it messy data and you get confidently wrong answers. Poor data is the number-one cause of AI failing.",
+ fix:"Check your key data for gaps, duplicates and errors; set basic quality rules and monitor them.",opts:MAT},
+{id:"d2d",dim:"data",tier:"deep",parent:"d2",tracks:["tool","build"],w:2,q:"How mature is your automatic, ongoing data-quality checking with alerts?",why:ML,
+ fix:"Build automatic data-quality checks that flag problems as they happen, rather than one-off reviews.",opts:MAT5},
+{id:"d3",dim:"data",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Can you be sure your records aren't changed without permission or a trace?",
+ why:"If data can be altered silently, then AI results — and any decisions based on them — can't be trusted or defended.",
+ fix:"Turn on change logging and restrict who can alter key records, so every change is authorised and traceable.",opts:MAT},
+{id:"d4",dim:"data",tier:"core",tracks:["build"],w:3,q:"Do you have enough good, representative data to train your own model?",
+ why:"A home-built model needs plenty of good, representative data. Too little — or slanted data — makes it unreliable and unfair.",
+ fix:"Check your data volume and coverage against the problem. If it's thin, lean towards a ready-made model or invest in collecting data first.",opts:MAT},
+{id:"d5",dim:"data",tier:"core",tracks:["build"],w:2,q:"Do you have known-correct examples ([[ground truth::ground truth]]) for what you want the AI to predict?",
+ why:"To learn, a model needs examples of the right answer. Without them, it can't be taught what 'correct' looks like.",
+ fix:"Confirm reliable examples exist. If not, budget for creating them with quality checks, or pick a use that doesn't need them.",opts:MAT,allowNA:true},
+{id:"d6",dim:"data",tier:"core",tracks:["tool","build"],w:2,q:"Do you record where your data came from and how it's been changed ([[data lineage::data lineage]])?",
+ why:"Without this trail you can't explain, repeat or defend AI results — which matters most in regulated or high-stakes uses.",
+ fix:"Document the sources and main changes for the data AI will use; even a lightweight trail lowers your risk.",opts:MAT},
+{id:"d6d",dim:"data",tier:"deep",parent:"d6",tracks:["build"],w:2,q:"How mature is your automatic tracking of data as it flows through your systems?",why:ML,
+ fix:"Adopt tooling that traces data automatically from its source through to the AI, so nothing is a mystery.",opts:MAT5},
+{id:"d7",dim:"data",tier:"core",tracks:["tool","build"],w:2,q:"Do you have one trusted, agreed record for key things like customers or patients ([[single source of truth::single source of truth]])?",
+ why:"Scattered, duplicated records make AI give contradictory answers and quietly erode trust.",
+ fix:"Decide the authoritative source for each key record, remove duplicates, and reconcile conflicts.",opts:MAT},
+{id:"dsys",dim:"data",tier:"deep",tracks:["tool","build"],w:2,q:"Are your manual and spreadsheet data sources controlled and checked before AI uses them?",
+ why:"You listed manual or spreadsheet systems — these are easy to get wrong and hard to control, yet they often feed AI directly.",
+ fix:"Add checks, version control and access limits to important spreadsheets — or replace them — before AI relies on them.",opts:MAT,
+ showIf:st=>st.systems.some(s=>s.type==="Spreadsheets / manual")},
+
+// PRIVACY
+{id:"p1",dim:"privacy",tier:"core",crit:true,tracks:["tool","build"],w:3,q:"Do you have an up-to-date privacy policy that meets the [[Privacy Act rules::APPs]]?",
+ why:"A current, compliant privacy policy is a basic legal must-have. The privacy regulator began checking businesses in 2026, and gaps can bring penalties.",
+ fix:"Review and update your privacy policy against the [[Australian Privacy Principles::APPs]]. From December 2026 it must also disclose where you use [[automated decisions::automated decision-making]]. Get advice.",opts:YNP},
+{id:"p2",dim:"privacy",tier:"core",crit:true,tracks:["tool","build"],w:3,q:"Do you know exactly what personal and sensitive information you hold, and have the right to use it for AI?",
+ why:"Using people's information for a new AI purpose without a lawful basis or consent breaks privacy law. Health and financial data are held to a higher standard.",
+ fix:"Map the personal and sensitive data you hold and what people agreed to; confirm AI use is allowed, or get fresh consent.",opts:CONF},
+{id:"p2d",dim:"privacy",tier:"deep",parent:"p2",tracks:["tool","build"],w:2,q:"How mature is the way you record and honour what people consented to?",why:ML,
+ fix:"Keep clear consent records tied to a purpose, and make sure you can act on and prove them.",opts:MAT5},
+{id:"p3",dim:"privacy",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Do you use only the personal data you truly need before handing it to AI ([[data minimisation::data minimisation]])?",
+ why:"Exposing more personal data to AI than necessary makes any breach worse and breaks the 'only what you need' principle.",
+ fix:"Strip out or [[de-identify::de-identify]] personal details you don't need before AI sees them; share only the minimum.",opts:MAT},
+{id:"p3d",dim:"privacy",tier:"deep",parent:"p3",tracks:["tool","build"],w:2,q:"How mature is your use of [[privacy impact checks::PIA]] and de-identifying data?",why:ML,
+ fix:"Run a privacy impact check for higher-risk AI uses, and standardise how you remove identifying details.",opts:MAT5},
+{id:"p4",dim:"privacy",tier:"core",crit:true,tracks:["tool"],w:3,q:"Do you stop staff pasting personal or confidential information into public AI tools?",
+ why:"Staff pasting data into public AI is a leading cause of leaks — that data can be kept or used to train someone else's model.",
+ fix:"Publish a clear rule on what can and can't go into AI, block or approve specific tools, offer a safe approved option, and train staff.",opts:YNP},
+{id:"p5",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Can you find a person's data — including copies held by AI tools or suppliers — and correct or delete it on request?",
+ why:"People have the right to see, fix and delete their data. If AI tools or suppliers hold copies you can't reach, you can't meet that duty.",
+ fix:"Map where personal data flows (including to suppliers and AI logs) and confirm you can retrieve, correct and delete it.",opts:MAT},
+{id:"p6",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Are you ready for the new rule (from Dec 2026) to tell people when software makes decisions about them?",
+ why:"From 10 December 2026, businesses must disclose in their privacy policy where software substantially affects a person's rights or interests.",
+ fix:"Identify decisions made mostly by software and update your privacy policy to explain them before the deadline.",opts:MAT},
+{id:"p7",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Do you know where your data (and your AI supplier's copy) is stored, including whether it leaves Australia?",
+ why:"Sending personal data overseas ([[cross-border::cross-border]]) carries extra legal duties, and you stay responsible for how it's handled abroad.",
+ fix:"Confirm the [[storage location::data residency]] for each AI tool. Where data goes offshore, make sure your contracts and disclosures cover it.",opts:MAT},
+
+// SECURITY
+{id:"sec1",dim:"security",tier:"core",crit:true,tracks:["tool","build"],w:3,q:"Do you enforce strong sign-in ([[MFA::MFA]]) and limit who can reach systems holding key data?",
+ why:"Weak sign-in and over-broad access are the most exploited ways in. Connecting AI to loosely secured data multiplies the exposure.",
+ fix:"Turn on [[multi-factor sign-in::MFA]], cut access back to [[only what people need::least privilege]], and remove unused accounts before connecting AI.",opts:YNP},
+{id:"sec1d",dim:"security",tier:"deep",parent:"sec1",tracks:["tool","build"],w:2,q:"How mature is the way you manage who has access (roles, joiners/leavers, regular reviews)?",why:ML,
+ fix:"Grant access by role, add and remove it automatically as people join or leave, and review access regularly.",opts:MAT5},
+{id:"sec2",dim:"security",tier:"core",crit:true,tracks:["tool","build"],w:3,q:"Is your sensitive data scrambled ([[encrypted::encryption]]) both when stored and when sent?",
+ why:"Unencrypted sensitive data — especially health or financial — is a serious breach and compliance risk.",
+ fix:"Turn on [[encryption for stored data::encryption at rest]] and secure connections for data in transit; check your suppliers do the same.",opts:YNP},
+{id:"sec2d",dim:"security",tier:"deep",parent:"sec2",tracks:["build"],w:2,q:"How mature is your handling of encryption keys and system passwords/secrets?",why:ML,
+ fix:"Store keys and secrets in a managed vault, rotate them, and limit who can use them.",opts:MAT5},
+{id:"sec3",dim:"security",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Do you have a tested plan for handling a [[data breach::data breach]] (in line with the [[breach-reporting scheme::Notifiable Data Breaches]])?",
+ why:"Serious breaches must be assessed and reported by law. An untested plan means a slow, non-compliant scramble under pressure.",
+ fix:"Write and rehearse a breach plan covering how you detect, assess, contain and report a breach to the regulator and those affected.",opts:MAT},
+{id:"sec4",dim:"security",tier:"core",quick:true,tracks:["tool"],w:3,q:"Do you know which AI tools your staff are actually using ([[shadow AI::shadow AI]])?",
+ why:"Staff often adopt AI tools on their own, sending data outside your controls without leadership even knowing.",
+ fix:"Find out what's already in use, approve a shortlist of safe tools, and steer people towards them.",opts:MAT},
+{id:"sec5",dim:"security",tier:"core",tracks:["tool","build"],w:2,q:"Do you check a supplier's or tool's security before connecting your data to it?",
+ why:"You inherit the weaknesses of every AI service you plug in.",
+ fix:"Ask for security evidence (certifications, testing, how they handle data) before you connect any AI tool.",opts:MAT},
+{id:"sec6",dim:"security",tier:"core",tracks:["tool","build"],w:2,q:"Is your team aware of AI-specific security risks, like [[hidden malicious instructions::prompt injection]] or data leaking through AI answers?",
+ why:"AI brings new kinds of attack that older security controls miss.",
+ fix:"Brief the relevant staff on AI-specific risks, and add checks on what goes into and comes out of AI tools.",opts:MAT},
+{id:"sec6d",dim:"security",tier:"deep",parent:"sec6",tracks:["build"],w:2,q:"How mature are your AI-specific safeguards (filtering inputs/outputs, guardrails, safety testing)?",why:ML,
+ fix:"Add filtering of AI inputs and outputs, set guardrail rules, and test your AI for weaknesses periodically.",opts:MAT5},
+{id:"secSys",dim:"security",tier:"deep",tracks:["tool","build"],w:3,q:"Do your most sensitive systems have extra protection suited to AI exposure?",
+ why:"You flagged one or more highly sensitive systems — these need stronger-than-usual protection before any AI touches them.",
+ fix:"Apply extra controls (encryption, tight access, leak prevention, full logging) to your most sensitive systems before connecting AI.",opts:MAT,
+ showIf:st=>st.systems.some(s=>s.sens==="High"||s.sens==="Critical")},
+
+// REG
+{id:"r1",dim:"reg",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Have you worked out which laws and rules apply to your industry and your intended AI use?",
+ why:"Obligations vary a lot by sector and use. Rules you don't know about are risks you can't manage.",
+ fix:"Map the rules that apply to each AI use (privacy, sector rules, consumer law, record-keeping), and get legal input for the riskier ones.",opts:MAT},
+{id:"r2",dim:"reg",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Are you using Australia's voluntary [[AI safety practices::AI6]] to guide how you adopt AI?",
+ why:"Australia's December 2025 national plan relies on voluntary practices plus existing law. These six practices are the benchmark regulators expect you to follow.",
+ fix:"Adopt the six [[AI6::AI6]] practices as your in-house baseline — they show due diligence and line up with likely future rules.",opts:MAT},
+{id:"r3",dim:"reg",tier:"core",tracks:["tool","build"],w:2,q:"Are your record-keeping and data-retention practices compliant and written down?",
+ why:"AI creates new records and copies. Poor retention breaks the rules and widens your exposure in a breach.",
+ fix:"Make sure your retention rules cover AI inputs, outputs and logs, and that you delete data once you no longer need it.",opts:MAT},
+{id:"r4",dim:"reg",tier:"core",tracks:["tool","build"],w:2,q:"Have you checked the contracts and who's liable if the AI gets something wrong?",
+ why:"Who's responsible for AI mistakes is often unclear, and supplier terms may push the liability onto you.",
+ fix:"Review supplier terms for liability and data use, and be clear internally about who's accountable for acting on AI outputs.",opts:MAT},
+{id:"h1",dim:"reg",tier:"core",ind:"healthcare",crit:true,tracks:["tool","build"],w:3,q:"Have you checked whether your AI counts as a regulated medical device ([[SaMD::SaMD]])?",
+ why:"Software that helps diagnose, treat, monitor or predict care can be a regulated medical device. Using an unapproved one carries criminal and civil penalties, and the regulator is actively watching tools like AI scribes.",
+ fix:"Assess each clinical AI use against the [[medical-device definition::SaMD]] with expert advice. If it qualifies, make sure it's [[officially approved::ARTG]] before clinical use.",opts:CONF,allowNA:true},
+{id:"h2",dim:"reg",tier:"core",ind:"healthcare",crit:true,tracks:["tool","build"],w:3,q:"Is health information handled under the health-records laws and treated as highly sensitive?",
+ why:"Health data has extra legal protection, plus specific federal and state health-records laws (for example in NSW and Victoria).",
+ fix:"Confirm you're handling health records lawfully — federally and in your state — before any AI processing, and keep it tightly controlled and logged.",opts:CONF,allowNA:true},
+{id:"h3",dim:"reg",tier:"deep",ind:"healthcare",tracks:["tool","build"],w:2,q:"Do clinicians understand their professional duties when using AI, and stay responsible for care decisions?",
+ why:"Clinicians remain accountable for care even when AI helps; the health regulator (Ahpra) has issued guidance on using AI in practice.",
+ fix:"Brief clinicians on the Ahpra AI guidance, require them to check AI outputs, and record that a human clinician holds final responsibility.",opts:MAT,allowNA:true},
+{id:"fin1",dim:"reg",tier:"core",ind:"finance",crit:true,tracks:["tool","build"],w:3,q:"If regulated by [[APRA::APRA]], do you meet the information-security ([[CPS 234::CPS 234]]) and operational-risk ([[CPS 230::CPS 230]]) rules for AI and its suppliers?",
+ why:"[[CPS 230::CPS 230]] (in force since July 2025) makes the board responsible for [[operational risk::operational risk]], business continuity and managing important suppliers — which squarely includes AI vendors. [[CPS 234::CPS 234]] requires strong information security.",
+ fix:"Bring your AI systems and suppliers into your CPS 230 and CPS 234 frameworks, with board oversight and tested backup plans.",opts:CONF,allowNA:true},
+{id:"fin2",dim:"reg",tier:"core",ind:"finance",crit:true,tracks:["tool","build"],w:3,q:"Are automated lending or financial decisions tested for fairness, [[explainability::explainable]] and [[responsible-lending::responsible lending]] compliance?",
+ why:"Opaque automated decisions risk unlawful discrimination and breaches of lending and consumer-credit rules.",
+ fix:"Test models for unfair [[bias::bias]], make sure decisions can be explained, and keep human review for decisions that go against a customer.",opts:CONF,allowNA:true},
+{id:"fin3",dim:"reg",tier:"deep",ind:"finance",tracks:["tool","build"],w:2,q:"Is payment-card data handled to the [[PCI-DSS::PCI-DSS]] standard, and are you covered for [[critical-infrastructure::SOCI Act]] duties if they apply?",
+ why:"Card data needs the [[PCI-DSS::PCI-DSS]] standard, and banking is treated as critical infrastructure with extra risk-management duties.",
+ fix:"Confirm PCI-DSS applies to your card data, and if you're a critical-infrastructure provider, fold AI into that risk program.",opts:MAT,allowNA:true},
+{id:"gov1",dim:"reg",tier:"core",ind:"government",crit:true,tracks:["tool","build"],w:3,q:"For government use, have you done an [[AI impact assessment::AI impact assessment]] and named an accountable [[AI lead::Chief AI Officer]], as the AI policy requires (from 15 Dec 2025)?",
+ why:"The government's AI policy makes impact assessments, an accountable official / [[Chief AI Officer::Chief AI Officer]], public transparency statements, staff training and procurement rules mandatory, phasing in through 2026.",
+ fix:"Complete the required [[AI impact assessment::AI impact assessment]] before deploying, appoint the accountable AI lead, and publish an AI transparency statement.",opts:CONF,allowNA:true},
+{id:"gov2",dim:"reg",tier:"core",ind:"government",crit:true,tracks:["tool","build"],w:3,q:"Is data classified and handled to government security standards ([[PSPF::PSPF]] and [[ISM::ISM]]), with data kept in Australia where required?",
+ why:"Public-sector data must follow the government's security framework, including where it can be stored and hosted.",
+ fix:"Classify data to [[PSPF::PSPF]]/[[ISM::ISM]], use approved hosting, and confirm it stays onshore where required before any AI use.",opts:CONF,allowNA:true},
+{id:"gov3",dim:"reg",tier:"deep",ind:"government",tracks:["tool","build"],w:2,q:"Are automated decisions about people's rights or entitlements lawful, explainable and kept under human oversight?",
+ why:"Decisions affecting people's rights and entitlements must be lawful and genuinely overseen by a person — past failures (like Robodebt) caused serious harm.",
+ fix:"Make sure any automated decision about a person has a lawful basis, documented reasoning, human oversight and a way to seek review.",opts:MAT,allowNA:true},
+{id:"ret1",dim:"reg",tier:"core",ind:"retail",crit:true,tracks:["tool","build"],w:3,q:"Is payment-card data handled to the [[PCI-DSS::PCI-DSS]] standard and customer data protected across your sales channels?",
+ why:"Card-data breaches carry heavy penalties, and online retail is a prime target.",
+ fix:"Confirm the [[PCI-DSS::PCI-DSS]] controls are in place across every payment path before connecting AI to sales or customer systems.",opts:CONF,allowNA:true},
+{id:"ret2",dim:"reg",tier:"core",ind:"retail",tracks:["tool","build"],w:2,q:"Does AI-driven marketing follow consent rules and consumer law (no misleading AI content or fake reviews)?",
+ why:"AI can churn out marketing at scale that breaks consent rules or makes misleading claims — both attract regulator action.",
+ fix:"Make sure you have consent for AI-driven messages, and review AI-made claims, content and reviews for honesty and accuracy.",opts:MAT,allowNA:true},
+{id:"ret3",dim:"reg",tier:"deep",ind:"retail",tracks:["tool","build"],w:2,q:"Is your customer profiling and personalisation clear to customers, consented, and free of unfair treatment?",
+ why:"Profiling and dynamic personalisation can breach privacy expectations and fairness if it's hidden.",
+ fix:"Tell customers about personalisation, get consent where needed, and check it doesn't unfairly disadvantage some groups.",opts:MAT,allowNA:true},
+{id:"edu1",dim:"reg",tier:"core",ind:"education",crit:true,tracks:["tool","build"],w:3,q:"Is your AI use aligned with the national framework for generative AI in schools (its six principles)?",
+ why:"The national framework sets six principles — teaching and learning, wellbeing, transparency, fairness, accountability, and privacy/security/safety — for responsible AI in education.",
+ fix:"Map your AI use to the six principles and adopt a whole-organisation AI policy consistent with the framework and your state's rules.",opts:CONF,allowNA:true},
+{id:"edu2",dim:"reg",tier:"core",ind:"education",crit:true,tracks:["tool","build"],w:3,q:"Is student data (children's — highly sensitive) protected, with child-safety standards met and data kept out of ungoverned AI tools?",
+ why:"Children's data warrants the highest protection, and child-safety standards (plus a coming children's privacy code) raise the bar further.",
+ fix:"Keep student data out of unapproved AI tools, meet child-safety standards, and vet any AI used with minors for privacy and safety.",opts:CONF,allowNA:true},
+{id:"edu3",dim:"reg",tier:"deep",ind:"education",tracks:["tool","build"],w:2,q:"Are AI uses age-appropriate, clear to students and parents, and supportive of academic honesty with human oversight?",
+ why:"AI that affects learning and assessment must suit the age group, be disclosed, and preserve academic integrity.",
+ fix:"Set age-appropriate limits, tell students and parents where AI is used, and keep teachers in charge of assessment.",opts:MAT,allowNA:true},
+{id:"ps1",dim:"reg",tier:"core",ind:"profservices",crit:true,tracks:["tool","build"],w:3,q:"Are client confidentiality and [[legal privilege::legal professional privilege]] protected — confidential material never exposed to AI that could keep or learn from it?",
+ why:"Feeding confidential or privileged client material into outside AI can waive [[legal privilege::legal professional privilege]] and break your duty of confidentiality.",
+ fix:"Ban confidential and privileged material from unapproved AI tools; only use tools contractually barred from keeping or training on that data.",opts:CONF,allowNA:true},
+{id:"ps2",dim:"reg",tier:"core",ind:"profservices",crit:true,tracks:["tool","build"],w:3,q:"Do you require a professional to check AI outputs (citations, advice, figures) before anyone relies on them?",
+ why:"Professionals stay liable for their work; courts have already penalised practitioners for relying on AI that invented ([[hallucinated::hallucination]]) case citations.",
+ fix:"Require a qualified person to verify every AI-assisted output before it reaches a client or a court, and record that sign-off.",opts:CONF,allowNA:true},
+{id:"ps3",dim:"reg",tier:"deep",ind:"profservices",tracks:["tool","build"],w:2,q:"Does AI use follow your professional conduct and supervision rules (and, for accountants, trust-account and data standards)?",
+ why:"Professional bodies set conduct, supervision and data-handling standards that your AI use has to respect.",
+ fix:"Align AI use with your profession's conduct and supervision rules, and protect trust and financial data accordingly.",opts:MAT,allowNA:true},
+
+// GOVERNANCE
+{id:"g1",dim:"gov",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Is there a named person or team accountable for how AI is used across the organisation?",
+ why:"Clear accountability is the first AI-safety practice. When responsibility is spread thin, risks slip through the cracks.",
+ fix:"Name an owner (a person or committee) for AI, with clear responsibilities and a line of reporting to leadership.",opts:MAT},
+{id:"g2",dim:"gov",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Do you have a simple AI usage policy telling staff what is and isn't allowed?",
+ why:"Without a policy, people improvise — creating privacy, security and quality risks.",
+ fix:"Publish a short AI usage policy: approved tools, what data is off-limits, when to check outputs, and who to ask.",opts:MAT},
+{id:"g2d",dim:"gov",tier:"deep",parent:"g2",tracks:["tool","build"],w:2,q:"How mature is that policy in practice — staff trained, it's enforced, and it's kept current?",why:ML,
+ fix:"Move the policy from paper to practice: train staff, build it into your tools, and refresh it as things change.",opts:MAT5},
+{id:"g3",dim:"gov",tier:"core",tracks:["tool","build"],w:2,q:"Do you keep a list of AI risks and assess them before starting a new use?",
+ why:"The second AI-safety practice is managing risk in proportion to the stakes. Unassessed uses go live blind.",
+ fix:"Use a lightweight risk check (impact, likelihood, safeguards) for each AI use, and keep them in one register.",opts:MAT},
+{id:"g3d",dim:"gov",tier:"deep",parent:"g3",tracks:["tool","build"],w:2,q:"How mature and consistent is that risk-assessment process (documented and reviewed)?",why:ML,
+ fix:"Standardise a repeatable risk-assessment method with a sign-off step and regular review.",opts:MAT5},
+{id:"g4",dim:"gov",tier:"core",tracks:["tool","build"],w:2,q:"Does leadership or the board have visibility of the significant AI risks?",
+ why:"The safety practices expect board-level visibility of material risks. Hidden risks become nasty surprises.",
+ fix:"Put AI risk into leadership reporting and escalate the significant risks and decisions to the board.",opts:MAT},
+{id:"g5",dim:"gov",tier:"core",tracks:["tool","build"],w:2,q:"Is there a clear path for reporting and handling harmful or wrong AI outputs?",
+ why:"Learning from incidents is one of the safety practices. Without a path, the same failures keep happening.",
+ fix:"Set out how AI problems get reported, triaged, escalated and learned from — capture near-misses too.",opts:MAT},
+{id:"g6",dim:"gov",tier:"core",tracks:["tool","build"],w:2,q:"Do you keep a list of the AI in use, including AI built into products you already buy?",
+ why:"You can't oversee AI you don't know about, and 'AI features' often slip into vendor products unnoticed.",
+ fix:"Keep an inventory of AI you build, buy and use inside other products, with an owner, purpose and risk level for each.",opts:MAT},
+
+// ETHICS
+{id:"e1",dim:"ethics",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Is there real human oversight for AI-assisted decisions that significantly affect people?",
+ why:"Human oversight is one of the safety practices. High-stakes decisions with no human check create legal, ethical and reputational risk.",
+ fix:"Require a real human review for high-stakes decisions, with the reviewer able to understand and overrule the AI.",opts:MAT},
+{id:"e1d",dim:"ethics",tier:"deep",parent:"e1",tracks:["tool","build"],w:2,q:"How mature is that oversight — reviewers trained and empowered, not just rubber-stamping?",why:ML,
+ fix:"Give reviewers the time, information and authority to genuinely step in, and track how often they overrule the AI.",opts:MAT5},
+{id:"e2",dim:"ethics",tier:"core",tracks:["tool","build"],w:2,q:"Do you consider fairness and [[bias::bias]] when AI affects people (customers, patients, staff, students)?",
+ why:"Models can absorb and amplify [[bias::bias]], leading to discrimination and legal exposure.",
+ fix:"Check the data and the results for unfair patterns across relevant groups, before and after go-live.",opts:MAT},
+{id:"e2d",dim:"ethics",tier:"deep",parent:"e2",tracks:["tool","build"],w:2,q:"How mature is your fairness testing — methodical, documented and repeated?",why:ML,
+ fix:"Adopt clear fairness measures, test regularly across groups, and record the results and any fixes.",opts:MAT5},
+{id:"e3",dim:"ethics",tier:"core",tracks:["tool","build"],w:2,q:"Do you tell people when AI is meaningfully involved in a decision or interaction?",
+ why:"Being open about AI is one of the safety practices, and the coming privacy rules point the same way.",
+ fix:"Decide where being upfront matters and add clear notices, in step with the December 2026 transparency rules.",opts:MAT},
+{id:"e4",dim:"ethics",tier:"core",tracks:["build"],w:2,q:"Can you [[explain::explainable]] how your AI reached a result when challenged?",
+ why:"Decisions you can't explain are hard to defend to regulators, customers and courts.",
+ fix:"Prefer approaches you can [[explain::explainable]] for high-stakes uses, and log inputs and outputs so a decision can be reconstructed.",opts:MAT},
+{id:"e5",dim:"ethics",tier:"core",quick:true,tracks:["tool","build"],w:3,q:"Do you have safeguards against acting on wrong AI answers ([[hallucinations::hallucination]]) before harm is done?",
+ why:"AI can produce confident, wrong answers; acting on them unchecked causes real harm.",
+ fix:"Require outputs to be checked before they're used for anything that matters, and keep a person in the loop where accuracy is critical.",opts:MAT},
+
+// CHANGE
+{id:"c1",dim:"change",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Are your people generally open to AI, rather than resistant or worried?",
+ why:"Culture is where most AI efforts quietly fail. Resistance sinks adoption no matter how good the tool is.",
+ fix:"Take the temperature, involve staff early, and address worries honestly — make AI something that helps them.",opts:EXTENT},
+{id:"c2",dim:"change",tier:"core",tracks:["tool","build"],w:2,q:"Do you have a plan to train and support the people who'll use AI?",
+ why:"Tools without training get misused or abandoned. Good support is what turns AI into real, safe adoption.",
+ fix:"Build role-based training and quick guides covering what AI is good at, where it fails, and how to use it safely.",opts:MAT},
+{id:"c2d",dim:"change",tier:"deep",parent:"c2",tracks:["tool","build"],w:2,q:"How mature is your change management (communication, champions, feedback loops)?",why:ML,
+ fix:"Run a proper change effort: clear communication, local champions, and feedback loops that let you adjust as adoption grows.",opts:MAT5},
+{id:"c3",dim:"change",tier:"core",tracks:["tool","build"],w:2,q:"Are you ready to redesign how work is done around AI, not just bolt it on?",
+ why:"AI bolted onto broken processes adds little. The real gains come from rethinking the work.",
+ fix:"Map the new way of working with AI built in, and adjust roles, hand-offs and checks to match.",opts:MAT},
+
+// VENDOR
+{id:"v1",dim:"vendor",tier:"core",tracks:["tool"],w:3,q:"Do you do proper due diligence on AI suppliers (security, data use, reliability, will they still be here)?",
+ why:"You depend on your AI suppliers' practices — and their survival. Weak suppliers become your incidents.",
+ fix:"Assess suppliers on security, how they use data, reliability, support and financial stability before you commit.",opts:MAT},
+{id:"v2",dim:"vendor",tier:"core",quick:true,tracks:["tool"],w:3,q:"Do your supplier contracts protect you — no training on your data, deletion rights, and you keep ownership?",
+ why:"Default AI terms often let the supplier train on your data or reuse it in unclear ways — a real confidentiality and ownership risk.",
+ fix:"Negotiate the terms: no training on your data without consent, the right to delete, where data is stored, ownership, and liability.",opts:MAT},
+{id:"v2d",dim:"vendor",tier:"deep",parent:"v2",tracks:["tool"],w:2,q:"How mature is your handling of supplier risk over the whole relationship (onboarding, monitoring, exit)?",why:ML,
+ fix:"Formalise how you bring on, monitor and offboard AI suppliers, with regular contract and security reviews.",opts:MAT5},
+{id:"v3",dim:"vendor",tier:"core",tracks:["tool","build"],w:2,q:"Do you have a way out — can you move your data and switch providers if you need to?",
+ why:"Being locked in leaves you exposed to price rises, outages, or a supplier changing direction.",
+ fix:"Make sure you can export your data and prompts, and keep your setup flexible so providers can be swapped.",opts:MAT},
+
+// TALENT
+{id:"t1",dim:"talent",tier:"core",quick:true,tracks:["build"],w:3,q:"Do you have access to AI and data-science skills, in-house or through a trusted partner?",
+ why:"Building your own AI without specialist skills leads to unsafe, unmaintainable systems.",
+ fix:"Secure the skills before you build — hire, train, or engage a vetted partner. If you can't, buying is the safer path.",opts:MAT},
+{id:"t1d",dim:"talent",tier:"deep",parent:"t1",tracks:["build"],w:2,q:"How mature is your plan to attract and keep scarce AI talent?",why:ML,
+ fix:"Plan how you'll attract, develop and keep (or partner for) hard-to-find AI skills over time.",opts:MAT5},
+{id:"t2",dim:"talent",tier:"core",tracks:["tool","build"],w:2,q:"Do you have the skills to prepare and move data reliably?",
+ why:"Most AI effort is data plumbing. Without those skills, projects get stuck on messy data.",
+ fix:"Make sure someone owns preparing and moving data — it's foundational whether you buy or build.",opts:MAT},
+{id:"t3",dim:"talent",tier:"core",tracks:["tool"],w:2,q:"Do your staff have basic AI know-how — a sense of what AI can and can't be trusted to do?",
+ why:"Low awareness causes both misuse and missed value. It's the cheapest, highest-return investment you can make.",
+ fix:"Run practical AI-awareness sessions: what it's good at, where it fails, the basics of prompting, and safe-use rules.",opts:MAT},
+
+// INFRA
+{id:"i1",dim:"infra",tier:"core",tracks:["build"],w:3,q:"Do you have the computing power and cloud setup to train and run your own models?",
+ why:"Home-built AI needs suitable, scalable infrastructure. Underestimating this stalls or blows out projects.",
+ fix:"Size the computing and hosting you'll need, and confirm a scalable, budgeted plan.",opts:MAT},
+{id:"i2",dim:"infra",tier:"core",tracks:["build"],w:2,q:"Do you have reliable ways to feed models with fresh, correct data?",
+ why:"A model is only as current as the data feeding it; shaky data feeds quietly degrade the results.",
+ fix:"Build monitored, automated data feeds with checks, so models always get timely, correct data.",opts:MAT},
+{id:"i2d",dim:"infra",tier:"deep",parent:"i2",tracks:["build"],w:2,q:"How mature and reliable are those data feeds (monitored, tested, able to recover)?",why:ML,
+ fix:"Add monitoring, automated tests and recovery so data-feed failures are caught early.",opts:MAT5},
+{id:"i3",dim:"infra",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Do your key systems have modern connection points ([[APIs::API]]) so AI can plug into them?",
+ why:"AI's value depends on connecting to your systems. Closed, siloed systems make both buying and building hard.",
+ fix:"Check how your key systems can connect, and prioritise AI uses where a clean connection already exists.",opts:MAT},
+{id:"i4",dim:"infra",tier:"core",tracks:["build"],w:2,q:"Do you have solid practices for releasing and maintaining models ([[MLOps::MLOps]]) — versioning, repeatability, controlled release?",
+ why:"Without these practices, models can't be reliably repeated, updated or rolled back — a real safety and oversight gap.",
+ fix:"Adopt the basics of [[MLOps::MLOps]]: version your data and models, test automatically, and control how models reach production.",opts:MAT},
+{id:"i4d",dim:"infra",tier:"deep",parent:"i4",tracks:["build"],w:2,q:"How mature are those practices (automated release pipelines, separate test/live environments, automatic checks)?",why:ML,
+ fix:"Mature your setup with automated model release pipelines, separate test and live environments, and automatic pre-release checks.",opts:MAT5},
+
+// LIFECYCLE
+{id:"l1",dim:"lifecycle",tier:"core",quick:true,tracks:["build"],w:3,q:"Will you keep watch on model accuracy and [[drift::drift]] after it goes live?",
+ why:"Models quietly get worse as the world changes ([[drift::drift]]). Unwatched, they become confidently wrong.",
+ fix:"Decide the measures that matter, watch them in production, and set alerts and review triggers for [[drift::drift]].",opts:MAT},
+{id:"l1d",dim:"lifecycle",tier:"deep",parent:"l1",tracks:["build"],w:2,q:"How mature is your live monitoring (accuracy, drift, alerts, dashboards)?",why:ML,
+ fix:"Set up dashboards and alerts for accuracy and [[drift::drift]], with owners who act on them.",opts:MAT5},
+{id:"l2",dim:"lifecycle",tier:"core",tracks:["build"],w:2,q:"Do you test models before release for accuracy, safety and fairness?",
+ why:"Releasing untested models risks harmful, unfair or simply wrong answers at scale.",
+ fix:"Set up a pre-release check for accuracy, safety, fairness and edge cases, with a sign-off before go-live.",opts:MAT},
+{id:"l3",dim:"lifecycle",tier:"core",tracks:["tool","build"],w:2,q:"Do you have a plan to keep AI accurate as your data, business and rules change?",
+ why:"AI isn't 'set and forget'. Left alone, it drifts out of date and out of compliance.",
+ fix:"Schedule regular reviews of AI accuracy, relevance and compliance, with an owner and a set rhythm.",opts:MAT},
+{id:"l4",dim:"lifecycle",tier:"core",tracks:["build"],w:1,q:"Can you look back and reconstruct why the AI made a past decision?",
+ why:"Regulators or customers may ask why a past decision was made. No records, no defence.",
+ fix:"Log the inputs, the model version and the outputs for decisions that matter, and keep them as long as you must.",opts:MAT},
+
+// FINANCE
+{id:"f1",dim:"finance",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Have you budgeted realistically, including the hidden and ongoing running costs — not just the licence?",
+ why:"AI costs go well beyond the sticker price; connecting it up, overseeing it, and running it often cost more.",
+ fix:"Build a [[full-cost estimate::total cost of ownership]]: licences and computing, connecting it up, training, oversight and upkeep.",opts:MAT},
+{id:"f2",dim:"finance",tier:"core",tracks:["build"],w:2,q:"Is there funding for the ongoing upkeep, monitoring and re-training of models?",
+ why:"Home-built models need continuous investment. Unfunded upkeep leads to decay and risk.",
+ fix:"Set aside ongoing budget for monitoring, upkeep and periodic re-training — not just the initial build.",opts:MAT},
+{id:"f3",dim:"finance",tier:"core",tracks:["tool"],w:1,q:"Do you understand the pay-per-use costs (like usage fees) that can climb unexpectedly?",
+ why:"Usage-based AI costs can balloon as adoption grows, breaking the business case.",
+ fix:"Model the costs at normal and peak usage, and set usage limits or alerts to avoid bill shock.",opts:MAT},
+];
+
+const REGS={
+ general:[
+  {n:"Privacy Act 1988 & Australian Privacy Principles",s:"The core rules for handling personal information. From 10 Dec 2026 you must also disclose where software makes decisions about people.",u:"https://www.oaic.gov.au/privacy/australian-privacy-principles"},
+  {n:"Voluntary AI-safety practices ('AI6')",s:"Australia's expected good-practice benchmark for AI since the December 2025 national plan (the rules stay voluntary for now).",u:"https://www.industry.gov.au/publications/voluntary-ai-safety-standard"},
+  {n:"Notifiable Data Breaches scheme",s:"You must assess and report serious data breaches to the regulator and the people affected.",u:"https://www.oaic.gov.au/privacy/notifiable-data-breaches"},
+  {n:"New privacy 'serious invasion' right",s:"A new right to sue over serious privacy invasions — raising the stakes for getting privacy wrong.",u:"https://www.oaic.gov.au/privacy"},
+  {n:"Voluntary AI management standards (ISO 42001, NIST AI RMF)",s:"Optional frameworks that give you a ready-made structure for governing AI and its risks.",u:"https://www.nist.gov/itl/ai-risk-management-framework"}
+ ],
+ healthcare:[
+  {n:"Medical-device rules for software (TGA)",s:"AI that helps diagnose, treat, monitor or predict care can be a regulated device; using an unapproved one carries penalties.",u:"https://www.tga.gov.au/products/medical-devices/software-and-artificial-intelligence-ai"},
+  {n:"Health-records laws (federal & state)",s:"Health data has extra legal protection, plus specific state health-records laws.",u:"https://www.oaic.gov.au/privacy/your-privacy-rights/health-information"},
+  {n:"Ahpra guidance for clinicians using AI",s:"Clinicians stay responsible for care decisions even when AI assists.",u:"https://www.ahpra.gov.au"}
+ ],
+ finance:[
+  {n:"APRA CPS 234 — Information Security",s:"Requires strong information-security protections, testing and prompt notification of incidents.",u:"https://www.apra.gov.au/information-security"},
+  {n:"APRA CPS 230 — Operational Risk (from 1 Jul 2025)",s:"Board-owned management of operational risk, business continuity, and important suppliers — this includes AI vendors.",u:"https://www.apra.gov.au/operational-risk-management"},
+  {n:"PCI-DSS",s:"The security standard for handling payment-card data.",u:"https://www.pcisecuritystandards.org"},
+  {n:"Critical-infrastructure duties (SOCI Act)",s:"Extra risk-management obligations for banking and finance as critical infrastructure.",u:"https://www.cisc.gov.au"},
+  {n:"Responsible lending & anti-discrimination",s:"Automated lending and financial decisions must be lawful, fair and explainable.",u:"https://asic.gov.au"}
+ ],
+ government:[
+  {n:"Policy for responsible use of AI in government (from 15 Dec 2025)",s:"Mandatory AI impact assessments, an accountable AI lead, public transparency statements, staff training and procurement rules.",u:"https://www.digital.gov.au/ai/ai-in-government-policy"},
+  {n:"Government security frameworks (PSPF & ISM)",s:"How official information must be classified, protected and handled.",u:"https://www.protectivesecurity.gov.au"},
+  {n:"Data sovereignty & approved hosting",s:"Requirements to keep government data onshore and in certified hosting.",u:"https://www.hostingcertification.gov.au"},
+  {n:"Records law (Archives Act)",s:"How long records — including AI-generated ones — must be kept and how they're disposed of.",u:"https://www.naa.gov.au"}
+ ],
+ retail:[
+  {n:"Australian Consumer Law",s:"No misleading or deceptive conduct — including AI-generated claims and fake reviews.",u:"https://www.accc.gov.au/consumers"},
+  {n:"PCI-DSS",s:"The security standard for handling payment-card data across your sales channels.",u:"https://www.pcisecuritystandards.org"},
+  {n:"Marketing consent rules (Spam Act, Do Not Call)",s:"You need consent for AI-driven marketing and messaging.",u:"https://www.acma.gov.au"},
+  {n:"Privacy rules on profiling & personalisation",s:"Being open about, and getting consent for, customer profiling.",u:"https://www.oaic.gov.au/privacy"}
+ ],
+ education:[
+  {n:"National framework for generative AI in schools",s:"Six principles: teaching & learning, wellbeing, transparency, fairness, accountability, and privacy/security/safety.",u:"https://www.education.gov.au/schooling/announcements/australian-framework-generative-ai-schools"},
+  {n:"Child-safety standards & online safety",s:"Higher duties whenever AI is used with, or affects, children.",u:"https://www.esafety.gov.au"},
+  {n:"Student-data privacy (federal & state)",s:"Children's data warrants the highest protection; a children's privacy code is coming.",u:"https://www.oaic.gov.au/privacy"}
+ ],
+ profservices:[
+  {n:"Confidentiality & legal privilege",s:"Confidential or privileged material must not be exposed to AI that could keep or learn from it.",u:"https://www.lawcouncil.au"},
+  {n:"Duty of care & competence",s:"You stay liable for AI-assisted work; always verify outputs (courts have penalised reliance on AI-invented citations).",u:""},
+  {n:"Professional conduct & supervision rules",s:"Conduct, supervision and data-handling standards (including accounting standards) apply to AI use.",u:""}
+ ]
+};
+
+// -------- state --------
+const state={biz:"",size:"",industries:["general"],intent:"both",risk:"conservative",sens:"high",mode:"full",
+  answers:{},systems:[],visibleDims:[],step:0,sysVisited:false};
+function selTracks(){return state.intent==="both"?["tool","build"]:[state.intent];}
+
+function dimMult(dim){ let m=1; const heavy=["security","privacy","reg"];
+ if(heavy.includes(dim)){ if(state.sens==="critical")m*=1.7; else if(state.sens==="high")m*=1.4; else if(state.sens==="moderate")m*=1.1; }
+ if(state.risk==="conservative"&&(dim==="gov"||dim==="ethics"))m*=1.2; return m; }
+function gateThreshold(){return state.risk==="conservative"?60:state.risk==="balanced"?50:45;}
+function gateCap(){let c=state.risk==="conservative"?50:state.risk==="balanced"?58:63;if(state.sens==="critical")c-=5;return c;}
+function effW(q){return q.w*dimMult(q.dim);}
+
+function indMatch(q){ if(!q.ind)return true; const arr=Array.isArray(q.ind)?q.ind:[q.ind]; return arr.some(i=>state.industries.includes(i)); }
+function trackMatch(q){return q.tracks.some(t=>selTracks().includes(t));}
+function deepVisible(q){ if(q.showIf)return q.showIf(state); if(q.parent){const a=state.answers[q.parent];return a!==undefined&&a!=="na"&&a!=="unsure"&&a>=40;} return true; }
+function qVisible(q){
+ if(!trackMatch(q)||!indMatch(q))return false;
+ if(state.mode==="quick"){ if(q.tier==="deep")return false; if(!(q.quick||q.crit))return false; return true; }
+ if(q.tier==="deep")return deepVisible(q);
+ return true;
+}
+function visibleQuestions(){return Q.filter(qVisible);}
+
+const SYS_MAP={"None / manual":0,"Limited / exports":40,"Good API":75,"Fully integrated":100,Poor:0,Mixed:40,Good:75,Excellent:100,Unowned:0,Unclear:40,"Owned / documented":100};
+function systemScore(s){const integ=SYS_MAP[s.integ]||0,qual=SYS_MAP[s.qual]||0,own=SYS_MAP[s.own]||0;return Math.round(integ*0.4+qual*0.4+own*0.2);}
+function systemFlags(s){const f=[];
+ if((s.sens==="High"||s.sens==="Critical")&&(s.qual==="Poor"||s.qual==="Mixed"))f.push("Sensitive data, weak quality");
+ if((s.sens==="High"||s.sens==="Critical")&&s.hosting==="Unknown")f.push("Sensitive data, unknown hosting");
+ if(s.integ==="None / manual")f.push("No connection — manual only");
+ if(s.own==="Unowned")f.push("No owner");
+ if(s.type==="Spreadsheets / manual"&&(s.sens==="High"||s.sens==="Critical"))f.push("Sensitive data in spreadsheets");
+ return f;}
+// normalised: one averaged entry per dimension (systems can't swamp the questionnaire)
+function synthEntries(){
+ if(state.systems.length===0)return [];
+ const avg=k=>state.systems.reduce((a,s)=>a+(SYS_MAP[s[k]]||0),0)/state.systems.length;
+ return [
+  {dim:"data",score:avg("qual"),w:3*dimMult("data")},
+  {dim:"infra",score:avg("integ"),w:3*dimMult("infra")},
+  {dim:"gov",score:avg("own"),w:2*dimMult("gov")}
+ ];
+}
+function buildEntries(track,ans){
+ ans=ans||state.answers;
+ const entries=[],gateFails=[],unknowns=[],unknownCrit=[];
+ visibleQuestions().forEach(q=>{ if(!q.tracks.includes(track))return; const a=ans[q.id]; if(a===undefined)return;
+   if(a==="na")return;
+   if(a==="unsure"){ unknowns.push(q); if(q.crit)unknownCrit.push(q); return; }
+   entries.push({dim:q.dim,score:a,w:effW(q),q}); if(q.crit&&a<gateThreshold())gateFails.push(q); });
+ synthEntries().forEach(e=>entries.push(e));
+ return {entries,gateFails,unknowns,unknownCrit};
+}
+function scoreTrack(track,ans){
+ const r=buildEntries(track,ans); let sum=0,max=0; r.entries.forEach(e=>{sum+=e.score*e.w;max+=100*e.w;});
+ const raw=max>0?Math.round(sum/max*100):0;
+ const gates=r.gateFails.length+r.unknownCrit.length;
+ const capped=gates>0?Math.min(raw,gateCap()):raw;
+ return {raw,capped,gateFails:r.gateFails,unknowns:r.unknowns,unknownCrit:r.unknownCrit,max};
+}
+function projectedScore(track){
+ // assume every failing/unknown must-fix item resolved
+ const s=scoreTrack(track); if(s.gateFails.length+s.unknownCrit.length===0) return s.capped;
+ const ans=Object.assign({},state.answers);
+ s.gateFails.forEach(q=>ans[q.id]=100); s.unknownCrit.forEach(q=>ans[q.id]=100);
+ return scoreTrack(track,ans).capped;
+}
+function dimScoreT(dim,track){ const r=buildEntries(track); let sum=0,max=0; r.entries.forEach(e=>{if(e.dim!==dim)return;sum+=e.score*e.w;max+=100*e.w;}); return max>0?Math.round(sum/max*100):null; }
+function systemsDim(){ if(state.systems.length===0)return null; return Math.round(state.systems.reduce((a,s)=>a+systemScore(s),0)/state.systems.length); }
+function confidence(track){
+ const r=buildEntries(track); let definite=0;
+ visibleQuestions().forEach(q=>{ if(!q.tracks.includes(track))return; const a=state.answers[q.id]; if(a===undefined||a==="na")return; if(a==="unsure")return; definite++; });
+ const unsure=r.unknowns.length; const denom=definite+unsure;
+ return {pct:denom>0?Math.round(100*definite/denom):100, definite, unsure};
+}
+function maturityLevel(pct){ if(pct===null)return null; if(pct<20)return{n:1,l:"Just starting"}; if(pct<40)return{n:2,l:"Developing"}; if(pct<60)return{n:3,l:"Defined"}; if(pct<80)return{n:4,l:"Managed"}; return{n:5,l:"Mature"}; }
+function band(p){ if(p<40)return{name:"Not ready",color:"#e8482f"}; if(p<60)return{name:"Big gaps to close",color:"#fb923c"}; if(p<75)return{name:"Getting there",color:"#f4b740"}; if(p<90)return{name:"Ready, with conditions",color:"#3ecf8e"}; return{name:"Ready",color:"#38d0c8"}; }
+const TRACK_LABEL={tool:"Using AI tools",build:"Building your own AI"};
+const TRACK_PHRASE={tool:"using AI tools",build:"building your own AI"};
+
+function dimsInOrder(){ const order=Object.keys(DIMS).filter(d=>d!=="systems"); const present=new Set(visibleQuestions().map(q=>q.dim)); return order.filter(d=>present.has(d)); }
+function surveySections(){ return state.mode==="quick"?dimsInOrder():["systems",...dimsInOrder()]; }
+
+const $=s=>document.querySelector(s);
+
+// generic role-based selector wiring (keyboard + click)
+function wireGroup(container, sel, onPick, single){
+ container.querySelectorAll(sel).forEach(el=>{
+  const activate=()=>onPick(el);
+  el.addEventListener("click",activate);
+  el.addEventListener("keydown",e=>{
+   if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}
+   else if(single&&(e.key==="ArrowDown"||e.key==="ArrowRight"||e.key==="ArrowUp"||e.key==="ArrowLeft")){
+     e.preventDefault(); const items=[...container.querySelectorAll(sel)]; let i=items.indexOf(el);
+     i=(e.key==="ArrowDown"||e.key==="ArrowRight")?(i+1)%items.length:(i-1+items.length)%items.length;
+     items[i].focus(); onPick(items[i]);
+   }
+  });
+ });
+}
+
+// ---- setup wiring ----
+const industryChips=$("#industryChips");
+industryChips.querySelectorAll(".chip").forEach(c=>{
+ const toggle=()=>{ if(c.dataset.ind==="general")return; const on=!c.classList.contains("on"); c.classList.toggle("on",on); c.setAttribute("aria-pressed",on); refreshSetup(); };
+ c.addEventListener("click",toggle);
+ c.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();} });
+});
+wireGroup($("#intentGroup"),".opt",el=>{ $("#intentGroup").querySelectorAll(".opt").forEach(x=>{x.classList.remove("on");x.setAttribute("aria-checked","false");}); el.classList.add("on"); el.setAttribute("aria-checked","true"); refreshSetup(); },true);
+wireGroup($("#modeToggle"),".m",el=>{ $("#modeToggle").querySelectorAll(".m").forEach(x=>{x.classList.remove("on");x.setAttribute("aria-checked","false");}); el.classList.add("on"); el.setAttribute("aria-checked","true"); refreshSetup(); },true);
+["riskApp","dataSens","bizSize"].forEach(id=>{ const el=$("#"+id); el.addEventListener(el.tagName==="INPUT"?"input":"change",refreshSetup); });
+
+function readSetup(){
+ state.size=$("#bizSize").value;
+ const inds=["general"]; industryChips.querySelectorAll(".chip.on").forEach(c=>{if(c.dataset.ind!=="general")inds.push(c.dataset.ind);});
+ state.industries=inds; state.intent=$("#intentGroup .opt.on").dataset.intent;
+ state.mode=$("#modeToggle .m.on").dataset.mode;
+ state.risk=$("#riskApp").value; state.sens=$("#dataSens").value;
+}
+function refreshSetup(){
+ readSetup();
+ const n=visibleQuestions().length;
+ $("#qcount").textContent=(state.mode==="quick"?`Quick scan · about ${n} questions`:`About ${n} questions to start (a few more appear as you go)`)+` · ${plural(state.industries.length,"industry","industries")} selected`;
+ const heavyMult=state.sens==="critical"?"×1.7":state.sens==="high"?"×1.4":state.sens==="moderate"?"×1.1":"×1.0";
+ $("#ctxPreview").innerHTML=
+  `<span class="ctxpill">Privacy, security &amp; rules count <b>${heavyMult}</b></span>`+
+  `<span class="ctxpill">A must-fix item is flagged below <b>${gateThreshold()}%</b></span>`+
+  `<span class="ctxpill">Score held to at most <b>${gateCap()}%</b> until must-fixes are done</span>`+
+  (state.risk==="conservative"?`<span class="ctxpill">Oversight &amp; ethics count <b>×1.2</b></span>`:``);
+}
+$("#setupFoot").innerHTML="General guidance only — not legal, security or financial advice. Reflects Australian rules as understood in "+CONTENT_DATE+".";
+
+$("#startBtn").addEventListener("click",()=>{ readSetup(); state.visibleDims=surveySections(); state.step=0; show("survey"); renderSurvey(); });
+function show(which){ ["setup","survey","results"].forEach(s=>$("#screen-"+s).classList.add("hide")); $("#screen-"+which).classList.remove("hide"); window.scrollTo({top:0,behavior:prefersReduced()?"auto":"smooth"}); }
+function prefersReduced(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
+
+// ---- save / resume ----
+function saveProgress(){
+ const data={v:3,biz:state.biz,size:state.size,industries:state.industries,intent:state.intent,risk:state.risk,sens:state.sens,mode:state.mode,answers:state.answers,systems:state.systems};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+ a.download=`AI_Readiness_progress_${(state.biz||"assessment").replace(/[^a-z0-9]+/gi,"_")}.json`;
+ document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},100);
+}
+[ "saveBtn","saveBtn2" ].forEach(id=>{const b=$("#"+id);if(b)b.addEventListener("click",saveProgress);});
+$("#loadBtn").addEventListener("click",()=>$("#loadFile").click());
+$("#loadFile").addEventListener("change",e=>{
+ const f=e.target.files[0]; if(!f)return; const rd=new FileReader();
+ rd.onload=()=>{ try{
+   const d=JSON.parse(rd.result);
+   if(!d||typeof d!=="object"||typeof d.answers!=="object")throw 0;
+   state.biz=String(d.biz||""); state.size=String(d.size||"Small (11–50)");
+   state.industries=Array.isArray(d.industries)&&d.industries.length?d.industries:["general"];
+   state.intent=["tool","build","both"].includes(d.intent)?d.intent:"both";
+   state.risk=["conservative","balanced","growth"].includes(d.risk)?d.risk:"conservative";
+   state.sens=["low","moderate","high","critical"].includes(d.sens)?d.sens:"high";
+   state.mode=["full","quick"].includes(d.mode)?d.mode:"full";
+   state.answers=d.answers||{}; state.systems=Array.isArray(d.systems)?d.systems:[];
+   // reflect into setup form
+   $("#bizSize").value=state.size; $("#riskApp").value=state.risk; $("#dataSens").value=state.sens;
+   industryChips.querySelectorAll(".chip").forEach(c=>{const on=state.industries.includes(c.dataset.ind);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on);});
+   $("#intentGroup").querySelectorAll(".opt").forEach(x=>{const on=x.dataset.intent===state.intent;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);});
+   $("#modeToggle").querySelectorAll(".m").forEach(x=>{const on=x.dataset.mode===state.mode;x.classList.toggle("on",on);x.setAttribute("aria-checked",on);});
+   state.visibleDims=surveySections(); state.step=0; state.sysVisited=true; refreshSetup(); show("survey"); renderSurvey();
+ }catch(err){ alert("Sorry — that file couldn't be read as saved progress."); } };
+ rd.readAsText(f); e.target.value="";
+});
+window.addEventListener("beforeunload",e=>{ if(Object.keys(state.answers).length>0 && !$("#screen-results").classList.contains("hide")===false){ /*noop*/ }
+ if(Object.keys(state.answers).length>0){ e.preventDefault(); e.returnValue=""; } });
+
+// ================= SURVEY =================
+function answeredInDim(dim){ if(dim==="systems")return state.sysVisited; const qs=visibleQuestions().filter(q=>q.dim===dim); return qs.length>0&&qs.every(q=>state.answers[q.id]!==undefined); }
+function totalAnswered(){return visibleQuestions().filter(q=>state.answers[q.id]!==undefined).length;}
+
+const SYS_TYPES=["CRM","ERP / Finance","EHR / Clinical","Data warehouse / lake","HR / Payroll","E-commerce / Web","Email / Productivity","Custom application","Spreadsheets / manual","Other"];
+const SYS_HOST=["Cloud SaaS","Cloud (IaaS/PaaS)","On-premise","Hybrid","Unknown"];
+const SYS_SENS=["Low","Moderate","High","Critical"];
+const SYS_INTEG=["None / manual","Limited / exports","Good API","Fully integrated"];
+const SYS_QUAL=["Poor","Mixed","Good","Excellent"];
+const SYS_OWN=["Unowned","Unclear","Owned / documented"];
+
+function renderSurvey(){
+ const dims=state.visibleDims, dim=dims[state.step];
+ if(dim==="systems")state.sysVisited=true;
+ const nav=$("#dimNav"); nav.innerHTML="";
+ dims.forEach((d,i)=>{ const done=answeredInDim(d); const el=document.createElement("div");
+   el.className="navitem"+(i===state.step?" active":""); el.setAttribute("role","button"); el.tabIndex=0;
+   const label=d==="systems"?"Your systems":DIMS[d].label;
+   el.innerHTML=`<span class="tick ${done?'done':''} ${d==='systems'?'sys':''}" aria-hidden="true">${done?'✓':(d==='systems'?'★':'')}</span><span>${esc(label)}</span>`;
+   const go=()=>{state.step=i;renderSurvey();}; el.addEventListener("click",go);
+   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}}); nav.appendChild(el); });
+ const total=visibleQuestions().length, ans=totalAnswered();
+ $("#topProg").style.width=(100*ans/Math.max(1,total))+"%";
+ $("#progLabel").textContent=`Section ${state.step+1} of ${dims.length} · ${ans} of ${total} answered`+(state.mode==="quick"?" · quick scan":"");
+ const host=$("#sectionHost"); host.innerHTML="";
+ if(dim==="systems")renderSystems(host); else renderQuestionDim(host,dim);
+ $("#backBtn").style.visibility=state.step===0?"hidden":"visible";
+ const last=state.step===dims.length-1; const nextBtn=$("#nextBtn");
+ if(last){ const missing=visibleQuestions().filter(q=>state.answers[q.id]===undefined).length;
+   nextBtn.textContent="See my results →"; nextBtn.disabled=missing>0; nextBtn.title=missing>0?`${missing} unanswered`:""; }
+ else { nextBtn.textContent="Next →"; nextBtn.disabled=false; nextBtn.title=""; }
+ wireTips(host);
+}
+function renderQuestionDim(host,dim){
+ const head=document.createElement("div");
+ head.innerHTML=`<h2 class="secttitle">${esc(DIMS[dim].label)}</h2><p class="sectdesc">${tipify(DIMS[dim].desc)}</p>`;
+ host.appendChild(head);
+ if(["privacy","security","reg"].includes(dim)){ const b=document.createElement("div"); b.className="banner";
+   b.innerHTML="A <b>Must-fix</b> label means the item is so important that a weak (or unconfirmed) answer holds your overall score back until it's sorted."; host.appendChild(b); }
+ const qs=visibleQuestions().filter(q=>q.dim===dim);
+ if(qs.some(q=>q.tier==="deep")){ const b=document.createElement("div"); b.className="banner v";
+   b.innerHTML="<b>Follow-up questions</b> (in purple) have appeared based on your answers, systems or industry — they help pinpoint exactly <em>what</em> to improve."; host.appendChild(b); }
+ qs.forEach((q,idx)=>{
+   const card=document.createElement("div"); card.className="qcard"+(q.tier==="deep"?" deep":"");
+   let badges="";
+   if(q.crit)badges+=`<span class="badge b-crit">MUST-FIX</span>`;
+   if(q.tier==="deep")badges+=`<span class="badge b-deep">FOLLOW-UP</span>`;
+   if(q.ind){const arr=Array.isArray(q.ind)?q.ind:[q.ind];arr.forEach(i=>{if(state.industries.includes(i))badges+=`<span class="badge b-${i}">${i.toUpperCase()}</span>`;});}
+   if(state.intent==="both"&&q.tracks.length===1)badges+=q.tracks[0]==="build"?`<span class="badge b-build">BUILD-ONLY</span>`:`<span class="badge b-tool">TOOLS-ONLY</span>`;
+   const grpId="g_"+q.id;
+   card.innerHTML=`<div class="qh"><span class="qnum">Q${idx+1}</span><p class="qt" id="${grpId}">${tipify(q.q)}${badges}</p></div>
+     <p class="why"><b>Why it matters:</b> ${tipify(q.why)}</p><div class="opts" role="radiogroup" aria-labelledby="${grpId}"></div>`;
+   const oh=card.querySelector(".opts");
+   const opts=q.opts.slice(); opts.push({sep:true}); opts.push(U); if(q.ind||q.allowNA)opts.push(NA);
+   opts.forEach(o=>{
+     if(o.sep){const s=document.createElement("div");s.className="opt-sep";oh.appendChild(s);return;}
+     const val=o[1]; const aux=(val==="unsure"||val==="na");
+     const r=document.createElement("div"); const sel=state.answers[q.id]===val;
+     r.className="opt-r"+(sel?" sel":"")+(aux?" aux":""); r.setAttribute("role","radio"); r.setAttribute("aria-checked",sel?"true":"false"); r.tabIndex=0;
+     r.innerHTML=`<span class="radio" aria-hidden="true"></span><span>${esc(o[0])}</span>${sel?'<span class="chk" aria-hidden="true">✓</span>':''}`;
+     const pick=()=>{state.answers[q.id]=val;renderSurvey();};
+     r.addEventListener("click",pick);
+     r.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}
+       else if(["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"].includes(e.key)){ e.preventDefault();
+         const items=[...oh.querySelectorAll(".opt-r")]; let i=items.indexOf(r);
+         i=(e.key==="ArrowDown"||e.key==="ArrowRight")?(i+1)%items.length:(i-1+items.length)%items.length; items[i].focus(); items[i].click(); } });
+     oh.appendChild(r);
+   });
+   host.appendChild(card);
+ });
+}
+function renderSystems(host){
+ const head=document.createElement("div");
+ head.innerHTML=`<h2 class="secttitle">Your systems <span class="badge b-deep">OPTIONAL BUT WORTH IT</span></h2>
+   <p class="sectdesc">List the systems AI would touch. We rate each for how AI-ready it is and flag risks. This sharpens your Data, Technology and Oversight scores. You can skip it.</p>`;
+ host.appendChild(head);
+ const b=document.createElement("div"); b.className="banner v";
+ b.innerHTML="Tip: add your <b>most important</b> systems (CRM, finance, clinical, main spreadsheets). Even 3–5 gives a much clearer picture."; host.appendChild(b);
+ const tblWrap=document.createElement("div"); tblWrap.style.overflowX="auto";
+ const rows=state.systems.map((s,i)=>sysRow(s,i)).join("");
+ tblWrap.innerHTML=`<table class="systbl"><thead><tr>
+   <th>System name</th><th>Type</th><th>Where it runs</th><th>Data sensitivity</th><th>Connects?</th><th>Data quality</th><th>Has an owner?</th><th>Ready?</th><th></th>
+ </tr></thead><tbody>${rows||`<tr><td colspan="9" style="color:var(--dim);padding:14px">No systems added yet.</td></tr>`}</tbody></table>`;
+ host.appendChild(tblWrap);
+ // mobile card view
+ const cards=document.createElement("div"); cards.className="syscards";
+ cards.innerHTML=state.systems.map((s,i)=>sysCard(s,i)).join("")||`<p style="color:var(--dim)">No systems added yet.</p>`;
+ host.appendChild(cards);
+ const addBtn=document.createElement("button"); addBtn.className="btn ghost sm"; addBtn.style.marginTop="12px"; addBtn.textContent="+ Add a system";
+ addBtn.addEventListener("click",()=>{ state.systems.push({name:"",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Limited / exports",qual:"Mixed",own:"Unclear"}); renderSurvey(); });
+ host.appendChild(addBtn);
+ host.querySelectorAll("[data-sys]").forEach(el=>{ el.addEventListener(el.tagName==="INPUT"?"input":"change",()=>{
+   const i=+el.dataset.i,k=el.dataset.k; state.systems[i][k]=el.value;
+   if(k==="name"){ host.querySelectorAll(`#sc-${i},#scm-${i}`).forEach(x=>x.textContent=systemScore(state.systems[i])+"%"); return; }
+   renderSurvey(); }); });
+ host.querySelectorAll(".rm").forEach(el=>el.addEventListener("click",()=>{state.systems.splice(+el.dataset.i,1);renderSurvey();}));
+}
+function optTags(list,val){return list.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join("");}
+function sysRow(s,i){ const sc=systemScore(s),flags=systemFlags(s),col=band(sc).color;
+ return `<tr>
+  <td><input type="text" data-sys data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="e.g. Salesforce" style="width:120px" aria-label="System name"></td>
+  <td><select data-sys data-i="${i}" data-k="type" aria-label="Type">${optTags(SYS_TYPES,s.type)}</select></td>
+  <td><select data-sys data-i="${i}" data-k="hosting" aria-label="Hosting">${optTags(SYS_HOST,s.hosting)}</select></td>
+  <td><select data-sys data-i="${i}" data-k="sens" aria-label="Sensitivity">${optTags(SYS_SENS,s.sens)}</select></td>
+  <td><select data-sys data-i="${i}" data-k="integ" aria-label="Integration">${optTags(SYS_INTEG,s.integ)}</select></td>
+  <td><select data-sys data-i="${i}" data-k="qual" aria-label="Quality">${optTags(SYS_QUAL,s.qual)}</select></td>
+  <td><select data-sys data-i="${i}" data-k="own" aria-label="Ownership">${optTags(SYS_OWN,s.own)}</select></td>
+  <td><span class="sys-score" id="sc-${i}" style="color:${col}">${sc}%</span>${flags.length?`<div class="sysflag">⚠ ${esc(flags[0])}</div>`:''}</td>
+  <td><button class="rm" data-i="${i}" title="Remove" aria-label="Remove system">✕</button></td></tr>`;
+}
+function sysCard(s,i){ const sc=systemScore(s),flags=systemFlags(s),col=band(sc).color;
+ const sel=(k,list,lbl)=>`<label class="fl" style="margin:8px 0 4px">${lbl}</label><select data-sys data-i="${i}" data-k="${k}">${optTags(list,s[k])}</select>`;
+ return `<div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center">
+   <input type="text" data-sys data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="System name" style="width:60%">
+   <span class="sys-score" id="scm-${i}" style="color:${col}">${sc}%</span></div>
+   ${sel("type",SYS_TYPES,"Type")}${sel("hosting",SYS_HOST,"Where it runs")}${sel("sens",SYS_SENS,"Data sensitivity")}
+   ${sel("integ",SYS_INTEG,"Connects?")}${sel("qual",SYS_QUAL,"Data quality")}${sel("own",SYS_OWN,"Has an owner?")}
+   ${flags.length?`<div class="sysflag" style="margin-top:8px">⚠ ${esc(flags.join("; "))}</div>`:''}
+   <button class="rm" data-i="${i}" style="margin-top:8px" aria-label="Remove system">✕ remove</button></div>`;
+}
+$("#backBtn").addEventListener("click",()=>{if(state.step>0){state.step--;renderSurvey();}});
+$("#nextBtn").addEventListener("click",()=>{ const dims=state.visibleDims; if(state.step<dims.length-1){state.step++;renderSurvey();} else computeAndShowResults(); });
+
+function wireTips(root){ (root||document).querySelectorAll(".tip").forEach(t=>{ if(t._wired)return; t._wired=true;
+  t.addEventListener("click",e=>{ e.stopPropagation(); document.querySelectorAll(".tip.show").forEach(x=>{if(x!==t)x.classList.remove("show")}); t.classList.toggle("show"); }); }); }
+document.addEventListener("click",()=>document.querySelectorAll(".tip.show").forEach(x=>x.classList.remove("show")));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape")document.querySelectorAll(".tip.show").forEach(x=>x.classList.remove("show")); });
+
+// ================= RESULTS =================
+let RESULTS=null;
+function computeAndShowResults(){ const tracks=selTracks(); RESULTS={tracks:{}}; tracks.forEach(t=>RESULTS.tracks[t]=scoreTrack(t)); show("results"); renderResults(); }
+function ring(pct,color,lvl){ const R=76,C=2*Math.PI*R,off=C*(1-pct/100);
+ return `<div class="ring"><svg width="172" height="172" viewBox="0 0 172 172" role="img" aria-label="${pct} percent">
+   <circle cx="86" cy="86" r="${R}" fill="none" stroke="#22303f" stroke-width="13"/>
+   <circle cx="86" cy="86" r="${R}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>
+   <div class="val"><span class="pct" style="color:${color}">${pct}%</span><span class="bandlbl" style="color:${color}">${band(pct).name}</span>
+   ${lvl?`<span class="lvl">Maturity ${lvl.n}/5 · ${lvl.l}</span>`:''}</div></div>`; }
+function summaryText(){
+ const tracks=selTracks(); const primary=tracks[0]; const r=RESULTS.tracks[primary];
+ const mustfix=r.gateFails.length+r.unknownCrit.length;
+ const weak=dimsInOrder().map(d=>({d,s:dimScoreT(d,primary)})).filter(x=>x.s!==null).sort((a,b)=>a.s-b.s).slice(0,3).map(x=>DIMS[x.d].label);
+ const proj=projectedScore(primary); const conf=confidence(primary);
+ let s=`<b>In plain terms:</b> for <b>${TRACK_PHRASE[primary]}</b>, ${ORG} scores <b>${r.capped}%</b> — “${band(r.capped).name}”. `;
+ if(mustfix>0) s+=`There ${mustfix===1?"is <b>one must-fix item</b>":"are <b>"+mustfix+" must-fix items</b>"} holding you back, and clearing ${mustfix===1?"it":"them"} would lift you to about <b>${proj}%</b>. `;
+ else s+=`No must-fix items are blocking you, so the focus is on steadily strengthening the weaker areas. `;
+ s+=`Your weakest ${weak.length===1?"area is":"areas are"} ${esc(andList(weak))}. `;
+ if(conf.unsure>0) s+=`You marked ${plural(conf.unsure,"question")} “not sure”, so treat this as ${conf.pct<65?"a rough, provisional":"a fairly confident"} read until ${conf.unsure===1?"it is":"they are"} confirmed. `;
+ if(state.mode==="quick") s+=`This was a quick scan, so run the full assessment for a firmer result. `;
+ return s.trim();
+}
+function renderResults(){
+ const tracks=selTracks(),who=state.biz||"Your organisation";
+ $("#resTitle").textContent=`${who} — AI readiness`;
+ const indLabel=state.industries.filter(i=>i!=="general").map(i=>i.charAt(0).toUpperCase()+i.slice(1)).join(", ")||"General";
+ $("#resSub").innerHTML=`For <b>${tracks.map(t=>TRACK_PHRASE[t]).join(" &amp; ")}</b> · ${esc(indLabel)} · ${esc(state.size)} · ${plural(state.systems.length,"system")} · a <b>${{conservative:"cautious",balanced:"balanced",growth:"bold"}[state.risk]}</b> approach.`;
+ $("#exSum").innerHTML=summaryText();
+ const g=$("#gauges"); g.className="gauges"+(tracks.length===1?" one":""); g.innerHTML="";
+ tracks.forEach(t=>{ const r=RESULTS.tracks[t],b=band(r.capped),lvl=maturityLevel(r.capped); const mf=r.gateFails.length+r.unknownCrit.length; const proj=projectedScore(t);
+   let extra=mf>0?`<div class="gatewarn"><b>You still have ${plural(mf,"must-fix item")} open.</b> Your underlying score of ${r.raw}% is held at ${r.capped}% until done.</div>`:"";
+   let pl=mf>0?`<div class="projline">↑ Resolve the must-fix items → about <b>${proj}%</b></div>`:"";
+   g.innerHTML+=`<div class="gauge"><h3>${esc(TRACK_LABEL[t])}</h3>${ring(r.capped,b.color,lvl)}${pl}${extra}</div>`; });
+ // confidence
+ const cprimary=confidence(tracks[0]); const cband=cprimary.pct>=85?["High",var4()]:cprimary.pct>=65?["Moderate","#f4b740"]:["Low","#fb923c"];
+ $("#confBox").innerHTML=`<b style="font-size:13px">Confidence in this result: <span style="color:${cband[1]}">${cprimary.pct}% (${cband[0]})</span></b>
+   <span class="confbar" style="margin-left:8px"><i style="width:${cprimary.pct}%;background:${cband[1]}"></i></span>
+   <div class="sub" style="margin-top:5px">You answered ${plural(cprimary.definite,"question")} definitively${cprimary.unsure>0?` and left ${cprimary.unsure} as “not sure” — confirming ${cprimary.unsure===1?"it":"them"} will sharpen the score`:""}.</div>`;
+ // gates
+ const gb=$("#gateBox"); const failMap=new Map(),unkMap=new Map();
+ tracks.forEach(t=>{RESULTS.tracks[t].gateFails.forEach(q=>failMap.set(q.id,q));RESULTS.tracks[t].unknownCrit.forEach(q=>unkMap.set(q.id,q));});
+ if(failMap.size||unkMap.size){
+   let h=`<div style="margin-top:18px"><b style="color:#ff9c86">⚠ Must-fix items — sort these first</b>`;
+   if(failMap.size)h+=`<p class="lead" style="margin:6px 0 4px">Weak on the basics that make AI unsafe or non-compliant:</p><ul style="margin:0;color:var(--muted);font-size:13px">${[...failMap.values()].map(q=>`<li style="margin-bottom:4px">${tipify(q.q)}</li>`).join("")}</ul>`;
+   if(unkMap.size)h+=`<p class="lead" style="margin:10px 0 4px">Unconfirmed must-fix items — you weren't sure, so confirm these urgently:</p><ul style="margin:0;color:var(--muted);font-size:13px">${[...unkMap.values()].map(q=>`<li style="margin-bottom:4px">${tipify(q.q)}</li>`).join("")}</ul>`;
+   gb.innerHTML=h+`</div>`;
+ } else gb.innerHTML=`<div style="margin-top:16px;color:#8ff0ea;font-size:13px">✓ No must-fix items. Focus on lifting your weakest areas below.</div>`;
+ const heavyMult=state.sens==="critical"?"×1.7":state.sens==="high"?"×1.4":state.sens==="moderate"?"×1.1":"×1.0";
+ $("#ctxBox").innerHTML=`<b style="font-size:13px">Why your score came out this way</b>
+   <div class="ctxrow" style="margin-top:8px">
+   <span class="ctxpill">Privacy, security &amp; rules counted <b>${heavyMult}</b> (sensitivity: ${state.sens})</span>
+   <span class="ctxpill">Must-fix flagged below <b>${gateThreshold()}%</b>, score held to <b>${gateCap()}%</b> until done</span>
+   ${state.risk==="conservative"?`<span class="ctxpill">Oversight &amp; ethics counted <b>×1.2</b></span>`:``}
+   ${state.systems.length?`<span class="ctxpill">${plural(state.systems.length,"system")} folded into Data, Technology &amp; Oversight</span>`:``}</div>`;
+ renderDimTable(); renderSysResults(); renderRegs(); renderRemediation();
+ $("#resultsFoot").innerHTML=$("#globalFoot").innerHTML;
+ wireTips($("#screen-results"));
+}
+function var4(){return "#3ecf8e";}
+function barColor(p){return band(p).color;}
+function renderDimTable(){
+ const tracks=selTracks(),dims=dimsInOrder(),sysD=systemsDim();
+ let html=`<table class="dim"><thead><tr><th>Area</th>${tracks.map(t=>`<th>${esc(TRACK_LABEL[t])}</th>`).join("")}<th>Maturity</th></tr></thead><tbody>`;
+ dims.forEach(d=>{ const scores=tracks.map(t=>dimScoreT(d,t)); const shown=scores.find(x=>x!==null); const lvl=maturityLevel(shown!==undefined&&shown!==null?shown:null);
+   html+=`<tr><td>${esc(DIMS[d].label)}</td>`;
+   scores.forEach(s=>{ html+= s===null?`<td style="color:var(--dim)">n/a</td>`:`<td><span class="mini"><i style="width:${s}%;background:${barColor(s)}"></i></span> <b style="color:${barColor(s)}">${s}%</b></td>`; });
+   html+=`<td class="lvltag">${lvl?`${lvl.n}/5 ${lvl.l}`:'—'}</td></tr>`; });
+ if(sysD!==null){ const lvl=maturityLevel(sysD); html+=`<tr><td>${esc(DIMS.systems.label)} <span class="lvltag">(from your list)</span></td>`;
+   tracks.forEach(()=>{html+=`<td><span class="mini"><i style="width:${sysD}%;background:${barColor(sysD)}"></i></span> <b style="color:${barColor(sysD)}">${sysD}%</b></td>`;});
+   html+=`<td class="lvltag">${lvl.n}/5 ${lvl.l}</td></tr>`; }
+ html+=`</tbody></table>`; $("#dimTableHost").innerHTML=html;
+}
+function renderSysResults(){
+ const host=$("#sysResultHost");
+ if(state.systems.length===0){ host.innerHTML=`<p style="color:var(--muted)">You didn't add any systems. Go back and add your key systems for a sharper, systems-aware result.</p>`; return; }
+ let html=`<table class="dim"><thead><tr><th>System</th><th>Type</th><th>Sensitivity</th><th>Ready?</th><th>Risks to note</th></tr></thead><tbody>`;
+ state.systems.forEach(s=>{ const sc=systemScore(s),flags=systemFlags(s);
+   html+=`<tr><td><b>${esc(s.name||"(unnamed)")}</b></td><td>${esc(s.type)}</td><td>${esc(s.sens)}</td>
+     <td><span class="mini"><i style="width:${sc}%;background:${barColor(sc)}"></i></span> <b style="color:${barColor(sc)}">${sc}%</b></td>
+     <td style="font-size:12px;color:${flags.length?'#ff9c86':'var(--dim)'}">${flags.length?esc(flags.join("; ")):"—"}</td></tr>`; });
+ html+=`</tbody></table>`; host.innerHTML=html;
+}
+function renderRegs(){
+ const host=$("#regHost"); const inds=state.industries.slice().sort((a,b)=>a==="general"?-1:1); let html="";
+ inds.forEach(i=>{ if(!REGS[i])return; const title=i==="general"?"General (all businesses)":i.charAt(0).toUpperCase()+i.slice(1);
+   html+=`<h3 style="font-size:15px;margin:14px 0 8px">${esc(title)}</h3><div class="reglist">`;
+   REGS[i].forEach(r=>{html+=`<div class="regitem"><b>${esc(r.n)}</b><span>${esc(r.s)}${r.u?` <a class="src" href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">source ↗</a>`:""}</span></div>`;}); html+=`</div>`; });
+ host.innerHTML=html;
+}
+function priorityOf(q,worst){
+ if(q.crit&&worst<gateThreshold())return{k:"crit",label:"Must-fix",cls:"p-crit"};
+ if(worst<40)return{k:"high",label:"High",cls:"p-high"};
+ if(worst<70&&q.w>=3)return{k:"med",label:"Medium",cls:"p-med"};
+ return{k:"low",label:"Low",cls:"p-low"};
+}
+function pointImpact(q,worst){ // raw potential points on primary track
+ const track=selTracks()[0]; const s=RESULTS.tracks[track]; if(!s||!s.max)return 0;
+ return Math.round((100-worst)*effW(q)/s.max*100);
+}
+function buildRemediation(){
+ const tracks=selTracks(),items=[];
+ visibleQuestions().forEach(q=>{
+   let worst=101,applies=false,unsure=false;
+   tracks.forEach(t=>{if(q.tracks.includes(t)){applies=true;const a=state.answers[q.id];if(a==="unsure")unsure=true;else if(a!==undefined&&a!=="na")worst=Math.min(worst,a);}});
+   if(!applies)return;
+   if(unsure && worst>=101){ // purely unsure
+     items.push({q,worst:null,unsure:true,pri:q.crit?{k:"crit",label:"Confirm (must-fix)",cls:"p-crit"}:{k:"unk",label:"Confirm",cls:"p-unk"}});
+     return; }
+   if(worst>=100)return; if(worst>=70&&!q.crit)return;
+   items.push({q,worst,pri:priorityOf(q,worst),impact:pointImpact(q,worst)});
+ });
+ state.systems.forEach(s=>{ const flags=systemFlags(s),sc=systemScore(s); if(flags.length===0&&sc>=70)return;
+   const crit=(s.sens==="High"||s.sens==="Critical")&&flags.length>0;
+   items.push({sys:true,name:s.name||"(unnamed system)",worst:sc,flags,
+     pri:crit?{k:"high",label:"High",cls:"p-high"}:{k:"med",label:"Medium",cls:"p-med"},
+     fix:`Improve this system before AI uses it: ${flags.length?flags.join("; ")+". ":""}Strengthen how it connects, its data quality, and give it a clear owner.`}); });
+ const rank={crit:0,high:1,med:2,unk:3,low:4};
+ items.sort((a,b)=>rank[a.pri.k]-rank[b.pri.k]||(b.q?b.q.w:2)-(a.q?a.q.w:2)||((a.worst==null?0:a.worst)-(b.worst==null?0:b.worst)));
+ return items;
+}
+function renderRemediation(){
+ const items=buildRemediation(),host=$("#remHost");
+ if(items.length===0){host.innerHTML=`<p style="color:#8ff0ea">Nothing to fix — you're in strong shape across the board.</p>`;return;}
+ const phases=[
+  {k:["crit"],title:"Do first — must-fix before going ahead",note:"These block safe or compliant use of AI."},
+  {k:["high"],title:"Then — build the foundations",note:"Big gaps that would otherwise undermine your results."},
+  {k:["med","unk","low"],title:"After that — strengthen and confirm",note:"Improvements and unknowns to nail down."}
+ ];
+ let html="";
+ phases.forEach(ph=>{ const set=items.filter(it=>ph.k.includes(it.pri.k)); if(!set.length)return;
+   html+=`<div class="phase">${ph.title} <small>· ${set.length} item${set.length>1?'s':''} · ${ph.note}</small></div>`;
+   set.forEach(it=>{ const cls={crit:"crit",high:"high",med:"med",low:"low",unk:"unk"}[it.pri.k];
+     if(it.sys){ html+=`<div class="rem-item ${cls}"><div class="rh"><p class="rt">System: ${esc(it.name)}</p><span class="pri ${it.pri.cls}">${it.pri.label}</span></div>
+       <p class="rf"><b>What to do:</b> ${esc(it.fix)}</p><p class="rmeta">Your systems · scored ${it.worst}/100</p></div>`;
+     } else { const impact=it.unsure?`unknown — confirm to score it`:`potential +${it.impact} pts`;
+       html+=`<div class="rem-item ${cls}"><div class="rh"><p class="rt">${tipify(it.q.q)}</p><span class="pri ${it.pri.cls}">${it.pri.label}</span></div>
+       <p class="rf"><b>What to do:</b> ${tipify(it.q.fix)}</p><p class="rmeta">${esc(DIMS[it.q.dim].label)}${it.q.tier==="deep"?" · follow-up":""} · ${it.unsure?"you answered “not sure”":"scored "+it.worst+"/100"} · ${impact}${it.q.crit?' · must-fix':''}</p></div>`; } });
+ });
+ host.innerHTML=html;
+}
+wireGroup(document.querySelector(".tabs"),".tab",t=>{ document.querySelectorAll(".tab").forEach(x=>{x.classList.remove("on");x.setAttribute("aria-selected","false");}); t.classList.add("on"); t.setAttribute("aria-selected","true");
+ const w=t.dataset.tab; ["score","dims","sys","reg","rem"].forEach(x=>$("#tab-"+x).classList.toggle("hide",x!==w)); },true);
+$("#restartBtn").addEventListener("click",()=>{show("survey");renderSurvey();});
+$("#newBtn").addEventListener("click",()=>{ state.answers={}; location.reload(); });
+
+// ---- print/PDF export (no external libs) ----
+$("#pdfBtn").addEventListener("click",exportReport);
+function exportReport(){
+ const tracks=selTracks(),who=state.biz||"Your organisation",items=buildRemediation();
+ const scoreRows=tracks.map(t=>{const r=RESULTS.tracks[t],b=band(r.capped),lvl=maturityLevel(r.capped),mf=r.gateFails.length+r.unknownCrit.length,proj=projectedScore(t);
+   return `<div class="pf-score"><div><b>${esc(TRACK_LABEL[t])}</b><div class="pf-band">${b.name} · Maturity ${lvl.n}/5 ${lvl.l}</div>
+     ${mf?`<div class="pf-gate">${plural(mf,"must-fix item")}: held at ${r.capped}% (from ${r.raw}%) · resolve → ~${proj}%</div>`:``}</div>
+     <div class="pf-pct" style="color:${b.color}">${r.capped}%</div></div>`;}).join("");
+ const dimRows=dimsInOrder().map(d=>{const cells=tracks.map(t=>{const s=dimScoreT(d,t);return s===null?`<td>n/a</td>`:`<td><span class="pf-bar"><i style="width:${s}%;background:${barColor(s)}"></i></span> ${s}% · ${maturityLevel(s).n}/5</td>`;}).join("");
+   return `<tr><td>${esc(DIMS[d].label)}</td>${cells}</tr>`;}).join("");
+ const sysD=systemsDim();
+ const sysRows=state.systems.map(s=>{const sc=systemScore(s),f=systemFlags(s);return `<tr><td>${esc(s.name||"(unnamed)")}</td><td>${esc(s.type)}</td><td>${esc(s.sens)}</td><td>${sc}%</td><td style="color:${f.length?'#c8322f':'#999'}">${esc(f.join("; ")||"—")}</td></tr>`;}).join("");
+ const regHtml=state.industries.slice().sort((a,b)=>a==="general"?-1:1).map(i=>REGS[i]?`<h4>${i==="general"?"General":esc(i[0].toUpperCase()+i.slice(1))}</h4>`+REGS[i].map(r=>`<div class="pf-reg"><b>${esc(r.n)}</b><div>${esc(r.s)}${r.u?` — ${esc(r.u)}`:""}</div></div>`).join(""):"").join("");
+ let remHtml="";const phases=[{k:["crit"],t:"Do first — must-fix before going ahead",c:"#c8322f"},{k:["high"],t:"Then — build the foundations",c:"#c86e28"},{k:["med","unk","low"],t:"After that — strengthen and confirm",c:"#0e8c82"}];
+ phases.forEach(ph=>{const set=items.filter(it=>ph.k.includes(it.pri.k));if(!set.length)return;remHtml+=`<h3 style="color:${ph.c}">${ph.t} (${set.length})</h3>`;
+   set.forEach((it,i)=>{const title=it.sys?`System: ${esc(it.name)}`:esc(stripTips(it.q.q));const fix=it.sys?esc(it.fix):esc(stripTips(it.q.fix));
+     const meta=it.sys?`Your systems · ${it.pri.label} · ${it.worst}/100`:`${esc(DIMS[it.q.dim].label)} · ${it.pri.label} · ${it.unsure?"not sure":it.worst+"/100"}${it.q&&it.q.crit?' · must-fix':''}`;
+     remHtml+=`<div class="pf-rem"><b>${i+1}. ${title}</b><div class="pf-action"><b>What to do:</b> ${fix}</div><div class="pf-meta">${meta}</div></div>`;});});
+ const primary=tracks[0]; const conf=confidence(primary);
+ const html=`<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><title>AI Readiness — ${esc(who)}</title><style>
+   body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a2530;margin:38px;line-height:1.5}
+   h1{font-size:22px;margin:0}.hdr{border-bottom:3px solid #e0a12e;padding-bottom:10px}
+   .sub{color:#5a6b7a;font-size:12.5px;margin:5px 0 16px}h2{font-size:16px;margin:22px 0 10px;border-bottom:1px solid #dbe2e8;padding-bottom:4px}
+   h3{font-size:14px;margin:16px 0 8px}h4{margin:12px 0 4px;color:#6a4fb0}
+   .exsum{background:#f3f8fa;border-left:3px solid #0e8c82;border-radius:6px;padding:12px 14px;margin:10px 0 4px;font-size:13.5px}
+   .pf-score{display:flex;justify-content:space-between;align-items:center;border:1px solid #dbe2e8;border-radius:8px;padding:12px 16px;margin-bottom:10px}
+   .pf-pct{font-size:30px;font-weight:800}.pf-band{color:#5a6b7a;font-size:12px}.pf-gate{color:#c8322f;font-size:11px;margin-top:2px}
+   table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:7px 6px;border-bottom:1px solid #e6ebef}tr:first-child td{font-weight:600}
+   .pf-bar{display:inline-block;width:90px;height:7px;background:#e6ebef;border-radius:9px;overflow:hidden;vertical-align:middle;margin-right:6px}.pf-bar i{display:block;height:100%}
+   .pf-rem{border-left:3px solid #cdd6dd;padding:8px 12px;margin:8px 0;background:#f7f9fb;border-radius:0 6px 6px 0}
+   .pf-action{font-size:12.5px;color:#3a4a58;margin-top:4px}.pf-meta{font-size:11px;color:#7a8a98;margin-top:4px}
+   .pf-reg{border:1px solid #e6ebef;border-radius:7px;padding:8px 11px;margin:6px 0;font-size:12.3px}.pf-reg div{color:#5a6b7a;margin-top:2px}
+   .disc{font-size:10.5px;color:#7a8a98;font-style:italic;margin-top:22px;border-top:1px solid #dbe2e8;padding-top:10px}
+   @media print{body{margin:14px}}</style></head><body>
+   <div class="hdr"><h1>AI Readiness Report</h1></div>
+   <div class="sub">${esc(who)} · ${esc(state.size)} · ${esc(state.industries.filter(i=>i!=="general").map(i=>i[0].toUpperCase()+i.slice(1)).join(", ")||"General")} · Australia · Approach: ${esc(state.risk)} · Data sensitivity: ${esc(state.sens)} · ${state.mode==="quick"?"Quick scan · ":""}Generated ${new Date().toLocaleDateString("en-AU")} · Content current as of ${CONTENT_DATE}</div>
+   <div class="exsum">${stripTips(summaryText()).replace(/<[^>]+>/g,m=>m.match(/^<\/?b>$/)?m:"")}</div>
+   <h2>Overall readiness</h2>${scoreRows}
+   <p style="font-size:11.5px;color:#7a8a98;font-style:italic">Deliberately cautious and adjusted for your risk context. Must-fix items hold the score back until done. Confidence: ${conf.pct}% (${conf.unsure} answered “not sure”).</p>
+   <h2>Where you're strong and where you're not</h2><table><tr><td>Area</td>${tracks.map(t=>`<td>${esc(TRACK_LABEL[t])}</td>`).join("")}</tr>${dimRows}${sysD!==null?`<tr><td>${esc(DIMS.systems.label)}</td>${tracks.map(()=>`<td>${sysD}% · ${maturityLevel(sysD).n}/5</td>`).join("")}</tr>`:""}</table>
+   ${state.systems.length?`<h2>Your systems</h2><table><tr><td>System</td><td>Type</td><td>Sensitivity</td><td>Ready?</td><td>Risks</td></tr>${sysRows}</table>`:""}
+   <h2>Rules and standards that apply to you</h2>${regHtml}
+   <h2>What to do next</h2>${remHtml||"<p>Nothing to fix — strong readiness across the board.</p>"}
+   <div class="disc">General guidance only — not legal, security or financial advice. Reflects Australian rules as understood in ${CONTENT_DATE} (Privacy Act &amp; Australian Privacy Principles, the voluntary AI-safety practices, and sector rules including medical-device rules, APRA CPS 230/234, and the government AI policy). Confirm your obligations with a qualified professional before acting. This tool stores and transmits no data.</div>
+   <script>window.onload=function(){setTimeout(function(){window.print();},350);}<\/script></body></html>`;
+ const w=window.open("","_blank"); if(!w){alert("Please allow pop-ups to download the report, then click again.");return;}
+ w.document.write(html);w.document.close();
+}
+
+// ---- footer ----
+const SOURCES=`<a href="https://www.oaic.gov.au/privacy" target="_blank" rel="noopener noreferrer">OAIC (privacy)</a> · <a href="https://www.industry.gov.au/publications/voluntary-ai-safety-standard" target="_blank" rel="noopener noreferrer">AI safety standard</a> · <a href="https://www.apra.gov.au" target="_blank" rel="noopener noreferrer">APRA</a> · <a href="https://www.tga.gov.au/products/medical-devices/software-and-artificial-intelligence-ai" target="_blank" rel="noopener noreferrer">TGA</a> · <a href="https://www.digital.gov.au/ai/ai-in-government-policy" target="_blank" rel="noopener noreferrer">DTA AI policy</a>`;
+$("#globalFoot").innerHTML=
+ `<div><b>Scope:</b> Australia only. <b>Regulatory content current as of ${CONTENT_DATE}</b> — rules change, so re-check the sources before relying on this. `+
+ `Not affiliated with any regulator. This is decision-support, <b>not legal, security or financial advice</b>; confirm obligations with a qualified professional.</div>`+
+ `<div style="margin-top:6px"><b>Privacy:</b> Everything runs in your browser. No data is stored, sent, or tracked; there are no cookies or analytics. Refreshing clears your answers — use “Save my progress” to keep them on your own device.</div>`+
+ `<div style="margin-top:6px"><b>Sources:</b> ${SOURCES}</div>`+
+ `<div style="margin-top:6px">Free to use and share. Feedback welcome.</div>`;
+
+// ---- starfield ----
+(function(){
+ const c=document.getElementById("stars"); if(!c)return; const ctx=c.getContext("2d"); let stars=[],w,h,raf;
+ const reduce=prefersReduced();
+ function size(){ w=c.width=window.innerWidth; h=c.height=window.innerHeight; const n=Math.min(180,Math.round(w*h/12000)); stars=[];
+   for(let i=0;i<n;i++)stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+0.2,a:Math.random()*0.6+0.2,tw:Math.random()*0.02+0.004,ph:Math.random()*6.28,
+     col:Math.random()<0.08?"244,183,64":Math.random()<0.06?"232,72,47":"220,232,245"}); }
+ function draw(t){ ctx.clearRect(0,0,w,h);
+   for(const s of stars){ const a=reduce?s.a:s.a*(0.7+0.3*Math.sin(t*s.tw+s.ph)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.283); ctx.fillStyle="rgba("+s.col+","+a+")"; ctx.fill(); }
+   // faint Petrova line
+   const g=ctx.createLinearGradient(0,h*0.2,w,h*0.5); g.addColorStop(0,"rgba(232,72,47,0)"); g.addColorStop(0.5,"rgba(232,72,47,0.05)"); g.addColorStop(1,"rgba(232,72,47,0)");
+   ctx.fillStyle=g; ctx.fillRect(0,h*0.28,w,1.5);
+   if(!reduce)raf=requestAnimationFrame(draw); }
+ size(); draw(0); if(reduce)draw(0);
+ let rt; window.addEventListener("resize",()=>{cancelAnimationFrame(raf);clearTimeout(rt);rt=setTimeout(()=>{size();draw(0);},150);});
+})();
+
+refreshSetup();
+</script>
+</body>
+</html>
