@@ -369,7 +369,7 @@
    AI READINESS ASSESSMENT — public, private, self-contained (no CDNs).
    Project Hail Mary theme. Australia, 2026 rules.
    ===================================================================== */
-const CONTENT_DATE="August 2026";
+const CONTENT_DATE="November 2026";
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 // grammar helpers
@@ -529,9 +529,9 @@ const Q=[
 {id:"p5",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Can you find a person's data — including copies held by AI tools or suppliers — and correct or delete it on request?",
  why:"People have the right to see, fix and delete their data. If AI tools or suppliers hold copies you can't reach, you can't meet that duty.",
  fix:"Map where personal data flows (including to suppliers and AI logs) and confirm you can retrieve, correct and delete it.",opts:MAT},
-{id:"p6",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Are you ready for the new rule (from Dec 2026) to tell people when software makes decisions about them?",
- why:"From 10 December 2026, businesses must disclose in their privacy policy where software substantially affects a person's rights or interests.",
- fix:"Identify decisions made mostly by software and update your privacy policy to explain them before the deadline.",opts:MAT},
+{id:"p6",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Does your privacy policy disclose where software makes decisions that significantly affect people (required from 10 December 2026)?",
+ why:"The Privacy Act's [[automated decision-making::automated decision-making]] transparency rule commences 10 December 2026. It covers decisions made from that date — including by systems set up earlier — and using a vendor's tool doesn't shift the duty.",
+ fix:"Identify decisions made wholly or mostly by software, and update your privacy policy to disclose them now that the rule is in effect.",opts:MAT},
 {id:"p7",dim:"privacy",tier:"core",tracks:["tool","build"],w:2,q:"Do you know where your data (and your AI supplier's copy) is stored, including whether it leaves Australia?",
  why:"Sending personal data overseas ([[cross-border::cross-border]]) carries extra legal duties, and you stay responsible for how it's handled abroad.",
  fix:"Confirm the [[storage location::data residency]] for each AI tool. Where data goes offshore, make sure your contracts and disclosures cover it.",opts:MAT},
@@ -571,8 +571,11 @@ const Q=[
  why:"Obligations vary a lot by sector and use. Rules you don't know about are risks you can't manage.",
  fix:"Map the rules that apply to each AI use (privacy, sector rules, consumer law, record-keeping), and get legal input for the riskier ones.",opts:MAT},
 {id:"r2",dim:"reg",tier:"core",quick:true,tracks:["tool","build"],w:2,q:"Are you using Australia's voluntary [[AI safety practices::AI6]] to guide how you adopt AI?",
- why:"Australia's December 2025 national plan relies on voluntary practices plus existing law. These six practices are the benchmark regulators expect you to follow.",
- fix:"Adopt the six [[AI6::AI6]] practices as your in-house baseline — they show due diligence and line up with likely future rules.",opts:MAT},
+ why:"Australia changed course in 2026: it is moving to legislate mandatory AI Standards — a new AI safety regulator, with incident reporting and risk controls, aimed first at frontier/high-risk AI and large data centres — with legislation expected from 2027. Until then the voluntary [[AI6::AI6]] practices are the baseline, and the best preparation for what's coming.",
+ fix:"Adopt the six [[AI6::AI6]] practices as your in-house baseline now — they show due diligence and map closely to the mandatory standards Australia is expected to legislate from 2027.",opts:MAT},
+{id:"r5",dim:"reg",tier:"core",tracks:["tool","build"],w:2,q:"Are you tracking Australia's shift toward mandatory AI rules and getting ready for them?",
+ why:"Australia reversed its 'voluntary-only' stance in 2026. National Cabinet has backed mandatory AI and data-centre standards, and the government has announced it will legislate AI-safety obligations enforced by a new regulator, with laws expected from 2027. Even if the first rules won't cover you, the direction of travel is clearly toward binding obligations.",
+ fix:"Give someone the job of watching the incoming AI Standards and the December 2026 privacy changes, and build your governance around the [[AI6::AI6]] practices now so you're ready when the rules land.",opts:MAT},
 {id:"r3",dim:"reg",tier:"core",tracks:["tool","build"],w:2,q:"Are your record-keeping and data-retention practices compliant and written down?",
  why:"AI creates new records and copies. Poor retention breaks the rules and widens your exposure in a breach.",
  fix:"Make sure your retention rules cover AI inputs, outputs and logs, and that you delete data once you no longer need it.",opts:MAT},
@@ -580,7 +583,7 @@ const Q=[
  why:"Who's responsible for AI mistakes is often unclear, and supplier terms may push the liability onto you.",
  fix:"Review supplier terms for liability and data use, and be clear internally about who's accountable for acting on AI outputs.",opts:MAT},
 {id:"h1",dim:"reg",tier:"core",ind:"healthcare",crit:true,tracks:["tool","build"],w:3,q:"Have you checked whether your AI counts as a regulated medical device ([[SaMD::SaMD]])?",
- why:"Software that helps diagnose, treat, monitor or predict care can be a regulated medical device. Using an unapproved one carries criminal and civil penalties, and the regulator is actively watching tools like AI scribes.",
+ why:"Software that helps diagnose, treat, monitor or predict care can be a regulated medical device. Using an unapproved one carries criminal and civil penalties. The TGA published updated AI guidance in 2026 clarifying when AI is in scope — the same device rules apply to AI — with tools like AI scribes squarely in view.",
  fix:"Assess each clinical AI use against the [[medical-device definition::SaMD]] with expert advice. If it qualifies, make sure it's [[officially approved::ARTG]] before clinical use.",opts:CONF,allowNA:true},
 {id:"h2",dim:"reg",tier:"core",ind:"healthcare",crit:true,tracks:["tool","build"],w:3,q:"Is health information handled under the health-records laws and treated as highly sensitive?",
  why:"Health data has extra legal protection, plus specific federal and state health-records laws (for example in NSW and Victoria).",
@@ -598,7 +601,7 @@ const Q=[
  why:"Card data needs the [[PCI-DSS::PCI-DSS]] standard, and banking is treated as critical infrastructure with extra risk-management duties.",
  fix:"Confirm PCI-DSS applies to your card data, and if you're a critical-infrastructure provider, fold AI into that risk program.",opts:MAT,allowNA:true},
 {id:"gov1",dim:"reg",tier:"core",ind:"government",crit:true,tracks:["tool","build"],w:3,q:"For government use, have you done an [[AI impact assessment::AI impact assessment]] and named an accountable [[AI lead::Chief AI Officer]], as the AI policy requires (from 15 Dec 2025)?",
- why:"The government's AI policy makes impact assessments, an accountable official / [[Chief AI Officer::Chief AI Officer]], public transparency statements, staff training and procurement rules mandatory, phasing in through 2026.",
+ why:"The government's AI policy makes impact assessments, an accountable official / [[Chief AI Officer::Chief AI Officer]], public transparency statements, staff training and procurement rules mandatory for Commonwealth agencies. The first requirements applied from 15 June 2026, with the rest phasing in through 2026 and into 2027.",
  fix:"Complete the required [[AI impact assessment::AI impact assessment]] before deploying, appoint the accountable AI lead, and publish an AI transparency statement.",opts:CONF,allowNA:true},
 {id:"gov2",dim:"reg",tier:"core",ind:"government",crit:true,tracks:["tool","build"],w:3,q:"Is data classified and handled to government security standards ([[PSPF::PSPF]] and [[ISM::ISM]]), with data kept in Australia where required?",
  why:"Public-sector data must follow the government's security framework, including where it can be stored and hosted.",
@@ -766,14 +769,16 @@ const Q=[
 
 const REGS={
  general:[
-  {n:"Privacy Act 1988 & Australian Privacy Principles",s:"The core rules for handling personal information. From 10 Dec 2026 you must also disclose where software makes decisions about people.",u:"https://www.oaic.gov.au/privacy/australian-privacy-principles"},
-  {n:"Voluntary AI-safety practices ('AI6')",s:"Australia's expected good-practice benchmark for AI since the December 2025 national plan (the rules stay voluntary for now).",u:"https://www.industry.gov.au/publications/voluntary-ai-safety-standard"},
+  {n:"Privacy Act 1988 & Australian Privacy Principles",s:"The core rules for handling personal information. From 10 December 2026 you must also disclose in your privacy policy where software makes decisions that significantly affect people.",u:"https://www.oaic.gov.au/privacy/australian-privacy-principles"},
+  {n:"Australian AI Standards — proposed (expected 2027)",s:"Australia reversed course in 2026: National Cabinet backed mandatory AI and data-centre standards, and the government has announced it will legislate AI-safety obligations enforced by a new AI safety regulator (incident reporting and risk controls, aimed first at frontier/high-risk AI and large data centres). Not yet law — prepare now.",u:"https://www.pmc.gov.au/node/6359"},
+  {n:"Voluntary AI-safety practices ('AI6')",s:"The six 'Guidance for AI Adoption' practices remain the voluntary baseline to follow in the meantime — and the best preparation for the coming mandatory standards.",u:"https://www.industry.gov.au/publications/voluntary-ai-safety-standard"},
+  {n:"Privacy reform — Tranche 2 (exposure draft, Aug 2026)",s:"A further wave of privacy reform is in exposure draft: a new 'fair and reasonable' test for handling personal information, broader definitions of personal and sensitive data, and faster (72-hour) breach reporting. Not yet law — monitor and prepare.",u:"https://www.oaic.gov.au/privacy"},
   {n:"Notifiable Data Breaches scheme",s:"You must assess and report serious data breaches to the regulator and the people affected.",u:"https://www.oaic.gov.au/privacy/notifiable-data-breaches"},
-  {n:"New privacy 'serious invasion' right",s:"A new right to sue over serious privacy invasions — raising the stakes for getting privacy wrong.",u:"https://www.oaic.gov.au/privacy"},
+  {n:"Privacy 'serious invasion' tort",s:"A right (in force since mid-2025) to sue over serious invasions of privacy — raising the stakes for getting privacy wrong.",u:"https://www.oaic.gov.au/privacy"},
   {n:"Voluntary AI management standards (ISO 42001, NIST AI RMF)",s:"Optional frameworks that give you a ready-made structure for governing AI and its risks.",u:"https://www.nist.gov/itl/ai-risk-management-framework"}
  ],
  healthcare:[
-  {n:"Medical-device rules for software (TGA)",s:"AI that helps diagnose, treat, monitor or predict care can be a regulated device; using an unapproved one carries penalties.",u:"https://www.tga.gov.au/products/medical-devices/software-and-artificial-intelligence-ai"},
+  {n:"Medical-device rules for software (TGA)",s:"AI that helps diagnose, treat, monitor or predict care can be a regulated device; using an unapproved one carries penalties. The TGA published updated AI guidance in 2026 clarifying when AI is in scope.",u:"https://www.tga.gov.au/products/medical-devices/software-and-artificial-intelligence-ai"},
   {n:"Health-records laws (federal & state)",s:"Health data has extra legal protection, plus specific state health-records laws.",u:"https://www.oaic.gov.au/privacy/your-privacy-rights/health-information"},
   {n:"Ahpra guidance for clinicians using AI",s:"Clinicians stay responsible for care decisions even when AI assists.",u:"https://www.ahpra.gov.au"}
  ],
@@ -782,10 +787,11 @@ const REGS={
   {n:"APRA CPS 230 — Operational Risk (from 1 Jul 2025)",s:"Board-owned management of operational risk, business continuity, and important suppliers — this includes AI vendors.",u:"https://www.apra.gov.au/operational-risk-management"},
   {n:"PCI-DSS",s:"The security standard for handling payment-card data.",u:"https://www.pcisecuritystandards.org"},
   {n:"Critical-infrastructure duties (SOCI Act)",s:"Extra risk-management obligations for banking and finance as critical infrastructure.",u:"https://www.cisc.gov.au"},
-  {n:"Responsible lending & anti-discrimination",s:"Automated lending and financial decisions must be lawful, fair and explainable.",u:"https://asic.gov.au"}
+  {n:"Responsible lending & anti-discrimination",s:"Automated lending and financial decisions must be lawful, fair and explainable.",u:"https://asic.gov.au"},
+  {n:"Scams Prevention Framework (SPF) Act 2025",s:"In force, with sector codes finalising in 2026. Banks, telcos and digital platforms must take reasonable steps to prevent, detect, report, disrupt and respond to scams.",u:"https://www.asic.gov.au/regulatory-resources/scams/scams-prevention-framework"}
  ],
  government:[
-  {n:"Policy for responsible use of AI in government (from 15 Dec 2025)",s:"Mandatory AI impact assessments, an accountable AI lead, public transparency statements, staff training and procurement rules.",u:"https://www.digital.gov.au/ai/ai-in-government-policy"},
+  {n:"Policy for responsible use of AI in government (from 15 Dec 2025)",s:"Mandatory AI impact assessments, an accountable AI lead, transparency statements, staff training and procurement rules for Commonwealth agencies. First requirements applied from 15 June 2026, with more phasing in through 2026–2027.",u:"https://www.digital.gov.au/ai/ai-in-government-policy"},
   {n:"Government security frameworks (PSPF & ISM)",s:"How official information must be classified, protected and handled.",u:"https://www.protectivesecurity.gov.au"},
   {n:"Data sovereignty & approved hosting",s:"Requirements to keep government data onshore and in certified hosting.",u:"https://www.hostingcertification.gov.au"},
   {n:"Records law (Archives Act)",s:"How long records — including AI-generated ones — must be kept and how they're disposed of.",u:"https://www.naa.gov.au"}
@@ -798,8 +804,8 @@ const REGS={
  ],
  education:[
   {n:"National framework for generative AI in schools",s:"Six principles: teaching & learning, wellbeing, transparency, fairness, accountability, and privacy/security/safety.",u:"https://www.education.gov.au/schooling/announcements/australian-framework-generative-ai-schools"},
-  {n:"Child-safety standards & online safety",s:"Higher duties whenever AI is used with, or affects, children.",u:"https://www.esafety.gov.au"},
-  {n:"Student-data privacy (federal & state)",s:"Children's data warrants the highest protection; a children's privacy code is coming.",u:"https://www.oaic.gov.au/privacy"}
+  {n:"Child-safety standards & online safety",s:"Higher duties whenever AI is used with, or affects, children. A new online 'Digital Duty of Care' for online services is progressing through Parliament (2026).",u:"https://www.esafety.gov.au"},
+  {n:"Children's Online Privacy Code",s:"Children's data warrants the highest protection; the Code is being registered by 10 December 2026, raising the bar for services likely accessed by children.",u:"https://www.oaic.gov.au/privacy/privacy-registers/privacy-codes/childrens-online-privacy-code"}
  ],
  profservices:[
   {n:"Confidentiality & legal privilege",s:"Confidential or privileged material must not be exposed to AI that could keep or learn from it.",u:"https://www.lawcouncil.au"},
