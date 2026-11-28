@@ -990,11 +990,14 @@ window.addEventListener("beforeunload",e=>{ if(Object.keys(state.answers).length
 function answeredInDim(dim){ if(dim==="systems")return state.sysVisited; const qs=visibleQuestions().filter(q=>q.dim===dim); return qs.length>0&&qs.every(q=>state.answers[q.id]!==undefined); }
 function totalAnswered(){return visibleQuestions().filter(q=>state.answers[q.id]!==undefined).length;}
 
-const SYS_TYPES=["CRM","ERP / Finance","EHR / Clinical","Data warehouse / lake","HR / Payroll","E-commerce / Web","Point of sale / payments","Core banking / trading","Student / learning system","Practice / case management","Records / document management","Email / Productivity","Custom application","Spreadsheets / manual","Other"];
+const SYS_TYPES=["CRM","ERP / Finance","EHR / Clinical","HR / Payroll","E-commerce / Web","Point of sale / payments","Marketing / customer engagement","Loyalty / rewards","Customer data platform","Communications / messaging","Integration / middleware","Data warehouse / lake","Analytics / BI","Mobile app","Core banking / trading","Student / learning system","Practice / case management","Records / document management","Email / Productivity","Custom application","Spreadsheets / manual","Other"];
 
 // Popular systems by industry, with their TYPICAL setup (users can adjust).
 // Data quality and ownership are organisation-specific, so they're left for the user to set.
-const SYS_IND_LABEL={general:"General / common",healthcare:"Healthcare",finance:"Finance & banking",government:"Government",retail:"Retail & e-commerce",education:"Education",profservices:"Professional services"};
+const SYS_IND_LABEL={general:"Common business systems",healthcare:"Healthcare",finance:"Finance & banking",government:"Government",retail:"Retail & e-commerce",education:"Education",profservices:"Professional services",
+ engagement:"Marketing & customer engagement",loyalty:"Loyalty & rewards",comms:"Communications & messaging",integration:"Integration & middleware",data:"Data & analytics",mobile:"Mobile & apps"};
+// Cross-industry groups, always offered after the user's industry groups.
+const SYS_CROSS_GROUPS=["general","engagement","loyalty","comms","integration","data","mobile"];
 const SYS_CATALOG={
  general:[
   {name:"Microsoft 365",type:"Email / Productivity",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
@@ -1008,8 +1011,6 @@ const SYS_CATALOG={
   {name:"Oracle NetSuite",type:"ERP / Finance",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
   {name:"Employment Hero",type:"HR / Payroll",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
   {name:"Workday",type:"HR / Payroll",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
-  {name:"Snowflake",type:"Data warehouse / lake",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Good API"},
-  {name:"Databricks",type:"Data warehouse / lake",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Good API"},
   {name:"Excel / Google Sheets",type:"Spreadsheets / manual",hosting:"Hybrid",sens:"Moderate",integ:"Limited / exports"}
  ],
  healthcare:[
@@ -1044,8 +1045,14 @@ const SYS_CATALOG={
   {name:"Adobe Commerce (Magento)",type:"E-commerce / Web",hosting:"Hybrid",sens:"Moderate",integ:"Good API"},
   {name:"Lightspeed",type:"Point of sale / payments",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
   {name:"Square",type:"Point of sale / payments",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
-  {name:"Klaviyo",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
-  {name:"Zendesk",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
+  {name:"Klaviyo",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Braze",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"SAP Emarsys",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Antavo",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Talon.One",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Yotpo Loyalty",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Smile.io",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Zendesk",type:"Communications / messaging",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
  ],
  education:[
   {name:"Compass",type:"Student / learning system",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
@@ -1064,12 +1071,61 @@ const SYS_CATALOG={
   {name:"CCH iFirm",type:"Practice / case management",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
   {name:"iManage",type:"Records / document management",hosting:"Hybrid",sens:"High",integ:"Good API"},
   {name:"NetDocuments",type:"Records / document management",hosting:"Cloud SaaS",sens:"High",integ:"Good API"}
+ ],
+ engagement:[
+  {name:"Braze",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"SAP Emarsys",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Salesforce Marketing Cloud",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Iterable",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Klaviyo",type:"Marketing / customer engagement",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Twilio Segment",type:"Customer data platform",hosting:"Cloud SaaS",sens:"High",integ:"Fully integrated"},
+  {name:"mParticle",type:"Customer data platform",hosting:"Cloud SaaS",sens:"High",integ:"Fully integrated"},
+  {name:"Tealium",type:"Customer data platform",hosting:"Cloud SaaS",sens:"High",integ:"Fully integrated"}
+ ],
+ loyalty:[
+  {name:"Antavo",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Talon.One",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Comarch Loyalty",type:"Loyalty / rewards",hosting:"Hybrid",sens:"Moderate",integ:"Good API"},
+  {name:"Yotpo Loyalty",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Smile.io",type:"Loyalty / rewards",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
+ ],
+ comms:[
+  {name:"Twilio",type:"Communications / messaging",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Sinch MessageMedia",type:"Communications / messaging",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Intercom",type:"Communications / messaging",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Zendesk",type:"Communications / messaging",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Slack",type:"Communications / messaging",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
+ ],
+ integration:[
+  {name:"MuleSoft Anypoint Platform",type:"Integration / middleware",hosting:"Hybrid",sens:"High",integ:"Fully integrated"},
+  {name:"Celigo",type:"Integration / middleware",hosting:"Cloud SaaS",sens:"High",integ:"Fully integrated"},
+  {name:"Boomi",type:"Integration / middleware",hosting:"Hybrid",sens:"High",integ:"Fully integrated"},
+  {name:"Workato",type:"Integration / middleware",hosting:"Cloud SaaS",sens:"High",integ:"Fully integrated"},
+  {name:"Azure Integration Services",type:"Integration / middleware",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Fully integrated"},
+  {name:"Zapier",type:"Integration / middleware",hosting:"Cloud SaaS",sens:"Moderate",integ:"Fully integrated"}
+ ],
+ data:[
+  {name:"Snowflake",type:"Data warehouse / lake",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Good API"},
+  {name:"Databricks",type:"Data warehouse / lake",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Good API"},
+  {name:"Microsoft Power BI",type:"Analytics / BI",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Tableau",type:"Analytics / BI",hosting:"Hybrid",sens:"High",integ:"Good API"},
+  {name:"Google Analytics 4",type:"Analytics / BI",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
+ ],
+ mobile:[
+  {name:"Custom mobile app (iOS / Android)",type:"Mobile app",hosting:"Cloud (IaaS/PaaS)",sens:"Moderate",integ:"Good API"},
+  {name:"Firebase (app backend)",type:"Mobile app",hosting:"Cloud (IaaS/PaaS)",sens:"Moderate",integ:"Good API"},
+  {name:"AppsFlyer",type:"Analytics / BI",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Microsoft Power Apps",type:"Custom application",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
  ]
 };
-// Industry groups to offer: the user's selected industries first, then General.
+// Groups to offer: the user's selected industries first, then the cross-industry groups.
+// A product listed in more than one group only appears in the first one shown.
 function sysCatalogGroups(){
- const order=state.industries.filter(i=>i!=="general"&&SYS_CATALOG[i]); order.push("general");
- return order.map(k=>({key:k,label:SYS_IND_LABEL[k],items:SYS_CATALOG[k]}));
+ const order=state.industries.filter(i=>i!=="general"&&SYS_CATALOG[i]).concat(SYS_CROSS_GROUPS);
+ const seen=new Set();
+ return order.map(k=>({key:k,label:SYS_IND_LABEL[k],
+   items:SYS_CATALOG[k].map((it,idx)=>({it,idx})).filter(x=>{ if(seen.has(x.it.name))return false; seen.add(x.it.name); return true; })}))
+  .filter(g=>g.items.length>0);
 }
 function addPresetSystem(key,idx){
  const p=SYS_CATALOG[key]&&SYS_CATALOG[key][idx]; if(!p)return;
@@ -1154,7 +1210,7 @@ function renderSystems(host){
  const added=new Set(state.systems.map(s=>s.name));
  const quick=document.createElement("div"); quick.className="sysadd";
  quick.innerHTML=`<div class="grow"><label class="fl" for="sysPreset" style="margin-top:0">Quick add a common system</label>
-   <select id="sysPreset"><option value="">Choose a system…</option>${groups.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map((it,idx)=>{const has=added.has(it.name);return `<option value="${g.key}|${idx}" ${has?"disabled":""}>${esc(it.name)}${has?" (added)":""} — ${esc(it.type)}</option>`;}).join("")}</optgroup>`).join("")}</select></div>
+   <select id="sysPreset"><option value="">Choose a system…</option>${groups.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(({it,idx})=>{const has=added.has(it.name);return `<option value="${g.key}|${idx}" ${has?"disabled":""}>${esc(it.name)}${has?" (added)":""} — ${esc(it.type)}</option>`;}).join("")}</optgroup>`).join("")}</select></div>
    <button class="btn ghost sm" id="sysCustom" type="button">+ Add a custom system</button>`;
  host.appendChild(quick);
  quick.querySelector("#sysPreset").addEventListener("change",e=>{
