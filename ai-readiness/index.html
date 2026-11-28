@@ -131,18 +131,35 @@
   .tip .tiptext::after{content:"";position:absolute;top:100%;left:16px;border:6px solid transparent;border-top-color:#050a12}
   .tip:hover .tiptext,.tip:focus .tiptext,.tip:focus-visible .tiptext,.tip.show .tiptext{opacity:1;visibility:visible}
   /* systems */
-  .systbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
-  .systbl th{text-align:left;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;padding:6px 6px}
-  .systbl td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:middle}
-  .systbl select,.systbl input{padding:7px 8px;font-size:12.5px;border-radius:8px}
   .sys-score{font-weight:800;font-size:15px;font-family:var(--mono)}
   .sysflag{font-size:10.5px;color:#ff9c86}
   .rm{cursor:pointer;color:var(--dim);font-size:16px;border:none;background:none}
   .rm:hover{color:var(--red)}
-  .syscards{display:none}
+  .syscards{display:block;margin-top:6px}
+  .syscard{padding:14px 16px}
+  .syshead{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .syshead input{max-width:360px;font-weight:600}
+  .sysstat{text-align:right;min-width:120px}
+  .sysgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+  .sysgrid .fl{margin:10px 0 5px}
+  .sysgrid select{padding:9px 10px;font-size:13.5px}
+  .sysfoot{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .sysfoot .grow{flex:1}
+  .sysfoot .rm{font-size:12.5px}
+  @media(max-width:1000px){.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.sysgrid{grid-template-columns:1fr}.syshead{flex-wrap:wrap}.sysstat{text-align:left}}
   .sysadd{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 14px}
   .sysadd .grow{flex:1;min-width:240px}
   .secttitle:focus{outline:none}
+  .syscards select.pre{border:1px dashed var(--amber)}
+  .syscards select.need{border:1px solid var(--red);color:var(--muted)}
+  .sys-need{font-size:11px;color:#ff9c86;line-height:1.3}
+  .okbtn{background:none;border:1px solid var(--line);color:var(--amber);border-radius:7px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap;font-family:inherit}
+  .okbtn:hover{border-color:var(--amber)}
+  .sysleg{font-size:11.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;margin:0 0 4px}
+  .sysleg i{display:inline-block;width:16px;height:11px;border-radius:3px;margin-right:6px;vertical-align:middle}
+  .sysleg .pre{border:1px dashed var(--amber)}
+  .sysleg .need{border:1px solid var(--red)}
   /* results */
   .exsum{background:linear-gradient(180deg,rgba(56,208,200,.07),transparent);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:14px}
   .gauges{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -196,8 +213,7 @@
   .ctxpill{font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;color:var(--muted)}
   .ctxpill b{color:var(--ink)}
   :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
-  @media(max-width:840px){.layout{grid-template-columns:1fr}.nav{position:static}.grid2,.intent,.gauges,.modeToggle{grid-template-columns:1fr}
-    .systbl{display:none}.syscards{display:block}}
+  @media(max-width:840px){.layout{grid-template-columns:1fr}.nav{position:static}.grid2,.intent,.gauges,.modeToggle{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media print{.privacy,.tabs,.nav,.rowbtns,canvas#stars{display:none!important}}
 </style>
@@ -841,23 +857,33 @@ function qVisible(q){
 function visibleQuestions(){return Q.filter(qVisible);}
 
 const SYS_MAP={"None / manual":0,"Limited / exports":40,"Good API":75,"Fully integrated":100,Poor:0,Mixed:40,Good:75,Excellent:100,Unowned:0,Unclear:40,"Owned / documented":100};
-function systemScore(s){const integ=SYS_MAP[s.integ]||0,qual=SYS_MAP[s.qual]||0,own=SYS_MAP[s.own]||0;return Math.round(integ*0.4+qual*0.4+own*0.2);}
+// Field labels used in prompts and the to-do list
+const SYS_FIELD_LABEL={type:"type",hosting:"where it runs",sens:"data sensitivity",integ:"API availability",qual:"data quality",own:"owner"};
+// Fields the user must set before a system counts as complete. Score needs integ, qual and own.
+const SYS_REQUIRED=["sens","integ","qual","own"];
+function sysVal(v){ return (v===undefined||v===null||v==="")?null:(v in SYS_MAP?SYS_MAP[v]:null); }
+function sysMissing(s){ return SYS_REQUIRED.filter(k=>!s[k]); }
+function sysUnconfirmed(s){ return s.pre?Object.keys(s.pre).filter(k=>s.pre[k]):[]; }
+// Readiness is only calculated once API availability, data quality and owner are all set — never guessed.
+function systemScore(s){ const integ=sysVal(s.integ),qual=sysVal(s.qual),own=sysVal(s.own);
+ if(integ===null||qual===null||own===null)return null; return Math.round(integ*0.4+qual*0.4+own*0.2); }
 function systemFlags(s){const f=[];
  if((s.sens==="High"||s.sens==="Critical")&&(s.qual==="Poor"||s.qual==="Mixed"))f.push("Sensitive data, weak quality");
  if((s.sens==="High"||s.sens==="Critical")&&s.hosting==="Unknown")f.push("Sensitive data, unknown hosting");
- if(s.integ==="None / manual")f.push("No connection — manual only");
+ if(s.integ==="None / manual")f.push("No API — manual only");
  if(s.own==="Unowned")f.push("No owner");
  if(s.type==="Spreadsheets / manual"&&(s.sens==="High"||s.sens==="Critical"))f.push("Sensitive data in spreadsheets");
  return f;}
-// normalised: one averaged entry per dimension (systems can't swamp the questionnaire)
+// Normalised: one averaged entry per dimension (systems can't swamp the questionnaire).
+// Only values the user has actually set are averaged; blanks are left out, not counted as zero.
 function synthEntries(){
  if(state.systems.length===0)return [];
- const avg=k=>state.systems.reduce((a,s)=>a+(SYS_MAP[s[k]]||0),0)/state.systems.length;
- return [
-  {dim:"data",score:avg("qual"),w:3*dimMult("data")},
-  {dim:"infra",score:avg("integ"),w:3*dimMult("infra")},
-  {dim:"gov",score:avg("own"),w:2*dimMult("gov")}
- ];
+ const avg=k=>{const v=state.systems.map(s=>sysVal(s[k])).filter(x=>x!==null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
+ const out=[],q=avg("qual"),i=avg("integ"),o=avg("own");
+ if(q!==null)out.push({dim:"data",score:q,w:3*dimMult("data")});
+ if(i!==null)out.push({dim:"infra",score:i,w:3*dimMult("infra")});
+ if(o!==null)out.push({dim:"gov",score:o,w:2*dimMult("gov")});
+ return out;
 }
 function buildEntries(track,ans){
  ans=ans||state.answers;
@@ -884,12 +910,15 @@ function projectedScore(track){
  return scoreTrack(track,ans).capped;
 }
 function dimScoreT(dim,track){ const r=buildEntries(track); let sum=0,max=0; r.entries.forEach(e=>{if(e.dim!==dim)return;sum+=e.score*e.w;max+=100*e.w;}); return max>0?Math.round(sum/max*100):null; }
-function systemsDim(){ if(state.systems.length===0)return null; return Math.round(state.systems.reduce((a,s)=>a+systemScore(s),0)/state.systems.length); }
+function systemsDim(){ const sc=state.systems.map(systemScore).filter(x=>x!==null); if(!sc.length)return null; return Math.round(sc.reduce((a,b)=>a+b,0)/sc.length); }
 function confidence(track){
  const r=buildEntries(track); let definite=0;
  visibleQuestions().forEach(q=>{ if(!q.tracks.includes(track))return; const a=state.answers[q.id]; if(a===undefined||a==="na")return; if(a==="unsure")return; definite++; });
- const unsure=r.unknowns.length; const denom=definite+unsure;
- return {pct:denom>0?Math.round(100*definite/denom):100, definite, unsure};
+ const unsure=r.unknowns.length;
+ // Systems with details still missing count like "not sure" answers
+ const sysPending=state.systems.filter(s=>sysMissing(s).length>0).length, sysDone=state.systems.length-sysPending;
+ const denom=definite+unsure+sysDone+sysPending;
+ return {pct:denom>0?Math.round(100*(definite+sysDone)/denom):100, definite, unsure, sysPending};
 }
 function maturityLevel(pct){ if(pct===null)return null; if(pct<20)return{n:1,l:"Just starting"}; if(pct<40)return{n:2,l:"Developing"}; if(pct<60)return{n:3,l:"Defined"}; if(pct<80)return{n:4,l:"Managed"}; return{n:5,l:"Mature"}; }
 function band(p){ if(p<40)return{name:"Not ready",color:"#e8482f"}; if(p<60)return{name:"Big gaps to close",color:"#fb923c"}; if(p<75)return{name:"Getting there",color:"#f4b740"}; if(p<90)return{name:"Ready, with conditions",color:"#3ecf8e"}; return{name:"Ready",color:"#38d0c8"}; }
@@ -987,7 +1016,7 @@ window.addEventListener("beforeunload",e=>{ if(Object.keys(state.answers).length
  if(Object.keys(state.answers).length>0){ e.preventDefault(); e.returnValue=""; } });
 
 // ================= SURVEY =================
-function answeredInDim(dim){ if(dim==="systems")return state.sysVisited; const qs=visibleQuestions().filter(q=>q.dim===dim); return qs.length>0&&qs.every(q=>state.answers[q.id]!==undefined); }
+function answeredInDim(dim){ if(dim==="systems")return state.sysVisited&&state.systems.every(s=>sysMissing(s).length===0); const qs=visibleQuestions().filter(q=>q.dim===dim); return qs.length>0&&qs.every(q=>state.answers[q.id]!==undefined); }
 function totalAnswered(){return visibleQuestions().filter(q=>state.answers[q.id]!==undefined).length;}
 
 const SYS_TYPES=["CRM","ERP / Finance","EHR / Clinical","HR / Payroll","E-commerce / Web","Point of sale / payments","Marketing / customer engagement","Loyalty / rewards","Customer data platform","Communications / messaging","Integration / middleware","Data warehouse / lake","Analytics / BI","Mobile app","Core banking / trading","Student / learning system","Practice / case management","Records / document management","Email / Productivity","Custom application","Spreadsheets / manual","Other"];
@@ -1130,8 +1159,11 @@ function sysCatalogGroups(){
 function addPresetSystem(key,idx){
  const p=SYS_CATALOG[key]&&SYS_CATALOG[key][idx]; if(!p)return;
  if(state.systems.some(s=>s.name===p.name))return;
- state.systems.push({name:p.name,type:p.type,hosting:p.hosting,sens:p.sens,integ:p.integ,qual:"Mixed",own:"Unclear"});
+ // Product facts are pre-filled and marked for checking; data quality and owner start blank for the user
+ state.systems.push({name:p.name,type:p.type,hosting:p.hosting,sens:p.sens,integ:p.integ,qual:"",own:"",
+   pre:{type:true,hosting:true,sens:true,integ:true}});
 }
+const SYS_INTEG_LABEL={"None / manual":"None — manual only","Limited / exports":"Limited — exports only","Good API":"Yes — good API","Fully integrated":"Yes — built to integrate"};
 const SYS_HOST=["Cloud SaaS","Cloud (IaaS/PaaS)","On-premise","Hybrid","Unknown"];
 const SYS_SENS=["Low","Moderate","High","Critical"];
 const SYS_INTEG=["None / manual","Limited / exports","Good API","Fully integrated"];
@@ -1204,7 +1236,7 @@ function renderSystems(host){
    <p class="sectdesc">List the systems AI would touch. We rate each for how AI-ready it is and flag risks. This sharpens your Data, Technology and Oversight scores. You can skip it.</p>`;
  host.appendChild(head);
  const b=document.createElement("div"); b.className="banner v";
- b.innerHTML="Tip: pick your <b>most important</b> systems from the list below. We fill in their typical setup (type, where it runs, data sensitivity and how well they connect), so check those match yours. <b>Data quality</b> and <b>owner</b> are left for you to set, because only you can judge them. Even 3–5 systems gives a much clearer picture."; host.appendChild(b);
+ b.innerHTML="Tip: pick your <b>most important</b> systems from the list below. We pre-fill what's typical for the product (type, where it runs and API availability) and suggest a data sensitivity. These show in <b>amber dashed boxes</b>: check they match your setup, then press <b>✓ Looks right</b>. <b>Data quality</b> and <b>owner</b> start blank because only you can judge them, and a system isn't scored until they're set. Even 3–5 systems gives a much clearer picture."; host.appendChild(b);
  // Quick add: popular systems for the industries chosen on the setup page
  const groups=sysCatalogGroups();
  const added=new Set(state.systems.map(s=>s.name));
@@ -1219,48 +1251,56 @@ function renderSystems(host){
    const sel=document.getElementById("sysPreset"); if(sel)sel.focus();
  });
  quick.querySelector("#sysCustom").addEventListener("click",()=>{
-   state.systems.push({name:"",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Limited / exports",qual:"Mixed",own:"Unclear"});
+   state.systems.push({name:"",type:"",hosting:"",sens:"",integ:"",qual:"",own:""});
    renderSurvey();
    const n=state.systems.length-1; const inp=document.querySelector(`#sectionHost [data-sys][data-i="${n}"][data-k="name"]`); if(inp&&inp.offsetParent)inp.focus();
  });
- const tblWrap=document.createElement("div"); tblWrap.style.overflowX="auto";
- const rows=state.systems.map((s,i)=>sysRow(s,i)).join("");
- tblWrap.innerHTML=`<table class="systbl"><thead><tr>
-   <th>System name</th><th>Type</th><th>Where it runs</th><th>Data sensitivity</th><th>Connects?</th><th>Data quality</th><th>Has an owner?</th><th>Ready?</th><th></th>
- </tr></thead><tbody>${rows||`<tr><td colspan="9" style="color:var(--dim);padding:14px">No systems added yet.</td></tr>`}</tbody></table>`;
- host.appendChild(tblWrap);
- // mobile card view
+ if(state.systems.length){ const lg=document.createElement("div"); lg.className="sysleg";
+   lg.innerHTML=`<span><i class="pre"></i>Pre-filled — please check</span><span><i class="need"></i>Needed from you</span>`; host.appendChild(lg); }
+ // One card per system, fields in a labelled grid (3 across on desktop, fewer on smaller screens)
  const cards=document.createElement("div"); cards.className="syscards";
  cards.innerHTML=state.systems.map((s,i)=>sysCard(s,i)).join("")||`<p style="color:var(--dim)">No systems added yet.</p>`;
  host.appendChild(cards);
  host.querySelectorAll("[data-sys]").forEach(el=>{ el.addEventListener(el.tagName==="INPUT"?"input":"change",()=>{
    const i=+el.dataset.i,k=el.dataset.k; state.systems[i][k]=el.value;
-   if(k==="name"){ host.querySelectorAll(`#sc-${i},#scm-${i}`).forEach(x=>x.textContent=systemScore(state.systems[i])+"%"); return; }
-   renderSurvey(); }); });
+   if(k==="name")return; // name doesn't affect the score; avoid re-rendering while typing
+   if(state.systems[i].pre)delete state.systems[i].pre[k]; // a field the user has set is no longer "pre-filled"
+   renderSurvey();
+   const again=document.querySelector(`#sectionHost [data-sys][data-i="${i}"][data-k="${k}"]`); if(again&&again.offsetParent)again.focus(); }); });
  host.querySelectorAll(".rm").forEach(el=>el.addEventListener("click",()=>{state.systems.splice(+el.dataset.i,1);renderSurvey();}));
+ host.querySelectorAll(".okbtn").forEach(el=>el.addEventListener("click",()=>{ const i=+el.dataset.i; state.systems[i].pre={}; renderSurvey();
+   const nxt=document.querySelector(`#sectionHost [data-sys][data-i="${i}"][data-k="qual"]`); if(nxt&&nxt.offsetParent)nxt.focus(); }));
 }
-function optTags(list,val){return list.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join("");}
-function sysRow(s,i){ const sc=systemScore(s),flags=systemFlags(s),col=band(sc).color;
- return `<tr>
-  <td><input type="text" data-sys data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="e.g. Salesforce" style="width:120px" aria-label="System name"></td>
-  <td><select data-sys data-i="${i}" data-k="type" aria-label="Type">${optTags(SYS_TYPES,s.type)}</select></td>
-  <td><select data-sys data-i="${i}" data-k="hosting" aria-label="Hosting">${optTags(SYS_HOST,s.hosting)}</select></td>
-  <td><select data-sys data-i="${i}" data-k="sens" aria-label="Sensitivity">${optTags(SYS_SENS,s.sens)}</select></td>
-  <td><select data-sys data-i="${i}" data-k="integ" aria-label="Integration">${optTags(SYS_INTEG,s.integ)}</select></td>
-  <td><select data-sys data-i="${i}" data-k="qual" aria-label="Quality">${optTags(SYS_QUAL,s.qual)}</select></td>
-  <td><select data-sys data-i="${i}" data-k="own" aria-label="Ownership">${optTags(SYS_OWN,s.own)}</select></td>
-  <td><span class="sys-score" id="sc-${i}" style="color:${col}">${sc}%</span>${flags.length?`<div class="sysflag">⚠ ${esc(flags[0])}</div>`:''}</td>
-  <td><button class="rm" data-i="${i}" title="Remove" aria-label="Remove system">✕</button></td></tr>`;
+// Option list with an optional placeholder when nothing is set yet, and optional display labels
+function optTags(list,val,labels){
+ const ph=!val?`<option value="" selected disabled>Select…</option>`:"";
+ return ph+list.map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(labels&&labels[o]?labels[o]:o)}</option>`).join("");
 }
-function sysCard(s,i){ const sc=systemScore(s),flags=systemFlags(s),col=band(sc).color;
- const sel=(k,list,lbl)=>`<label class="fl" style="margin:8px 0 4px">${lbl}</label><select data-sys data-i="${i}" data-k="${k}">${optTags(list,s[k])}</select>`;
- return `<div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center">
-   <input type="text" data-sys data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="System name" style="width:60%">
-   <span class="sys-score" id="scm-${i}" style="color:${col}">${sc}%</span></div>
-   ${sel("type",SYS_TYPES,"Type")}${sel("hosting",SYS_HOST,"Where it runs")}${sel("sens",SYS_SENS,"Data sensitivity")}
-   ${sel("integ",SYS_INTEG,"Connects?")}${sel("qual",SYS_QUAL,"Data quality")}${sel("own",SYS_OWN,"Has an owner?")}
-   ${flags.length?`<div class="sysflag" style="margin-top:8px">⚠ ${esc(flags.join("; "))}</div>`:''}
-   <button class="rm" data-i="${i}" style="margin-top:8px" aria-label="Remove system">✕ remove</button></div>`;
+const SYS_COLS=[["type",SYS_TYPES,"Type"],["hosting",SYS_HOST,"Where it runs"],["sens",SYS_SENS,"Data sensitivity"],["integ",SYS_INTEG,"API available",SYS_INTEG_LABEL],["qual",SYS_QUAL,"Data quality"],["own",SYS_OWN,"Has an owner?"]];
+// One select for a system field, marked as pre-filled (please check) or needed (blank and required)
+function sysSelect(s,i,k,list,label,labels){
+ const pre=!!(s.pre&&s.pre[k])&&!!s[k], need=!s[k]&&SYS_REQUIRED.includes(k);
+ const cls=pre?"pre":need?"need":"";
+ const hint=pre?" (pre-filled from this product's typical setup — please check)":need?" (needed from you)":"";
+ return `<select data-sys data-i="${i}" data-k="${k}" class="${cls}" aria-label="${esc(label+hint)}" title="${esc(hint.replace(/^ \(|\)$/g,""))}"${need?' aria-required="true"':''}>${optTags(list,s[k],labels)}</select>`;
+}
+// The "Ready?" cell: a score once the key details are set, otherwise what's still needed
+function sysStatus(s,i,idPrefix){
+ const sc=systemScore(s),flags=systemFlags(s),miss=sysMissing(s);
+ let h;
+ if(sc===null) h=`<span class="sys-need" id="${idPrefix}-${i}">Needs ${esc(andList(miss.map(k=>SYS_FIELD_LABEL[k])))}</span>`;
+ else h=`<span class="sys-score" id="${idPrefix}-${i}" style="color:${band(sc).color}">${sc}%</span>${flags.length?`<div class="sysflag">⚠ ${esc(flags[0])}</div>`:''}${miss.length?`<div class="sys-need">Needs ${esc(andList(miss.map(k=>SYS_FIELD_LABEL[k])))}</div>`:''}`;
+ return h;
+}
+function sysCard(s,i){
+ const ok=sysUnconfirmed(s).length?`<button class="okbtn" type="button" data-i="${i}" title="Confirm the pre-filled values match your setup">✓ Looks right</button>`:"";
+ const flags=systemFlags(s);
+ return `<div class="qcard syscard">
+   <div class="syshead">
+     <input type="text" data-sys data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="System name, e.g. Salesforce" aria-label="System name">
+     <div class="sysstat">${sysStatus(s,i,"scm")}</div></div>
+   <div class="sysgrid">${SYS_COLS.map(([k,list,label,labels])=>`<div><label class="fl" for="sys-${i}-${k}">${label}</label>${sysSelect(s,i,k,list,label,labels).replace("<select ",`<select id="sys-${i}-${k}" `)}</div>`).join("")}</div>
+   <div class="sysfoot">${flags.length>1?`<span class="sysflag">⚠ ${esc(flags.slice(1).join("; "))}</span>`:""}<span class="grow"></span>${ok}<button class="rm" type="button" data-i="${i}" aria-label="Remove system">✕ Remove</button></div></div>`;
 }
 // Section navigation: move to the top of the page and put focus on the new section heading
 function goStep(i){
@@ -1296,6 +1336,7 @@ function summaryText(){
  else s+=`No must-fix items are blocking you, so the focus is on steadily strengthening the weaker areas. `;
  s+=`Your weakest ${weak.length===1?"area is":"areas are"} ${esc(andList(weak))}. `;
  if(conf.unsure>0) s+=`You marked ${plural(conf.unsure,"question")} “not sure”, so treat this as ${conf.pct<65?"a rough, provisional":"a fairly confident"} read until ${conf.unsure===1?"it is":"they are"} confirmed. `;
+ if(conf.sysPending>0) s+=`${conf.sysPending===1?"One system is":conf.sysPending+" systems are"} still missing details only you can give, so ${conf.sysPending===1?"it isn't":"they aren't"} fully counted yet. `;
  if(state.mode==="quick") s+=`This was a quick scan, so run the full assessment for a firmer result. `;
  return s.trim();
 }
@@ -1314,7 +1355,7 @@ function renderResults(){
  const cprimary=confidence(tracks[0]); const cband=cprimary.pct>=85?["High",var4()]:cprimary.pct>=65?["Moderate","#f4b740"]:["Low","#fb923c"];
  $("#confBox").innerHTML=`<b style="font-size:13px">Confidence in this result: <span style="color:${cband[1]}">${cprimary.pct}% (${cband[0]})</span></b>
    <span class="confbar" style="margin-left:8px"><i style="width:${cprimary.pct}%;background:${cband[1]}"></i></span>
-   <div class="sub" style="margin-top:5px">You answered ${plural(cprimary.definite,"question")} definitively${cprimary.unsure>0?` and left ${cprimary.unsure} as “not sure” — confirming ${cprimary.unsure===1?"it":"them"} will sharpen the score`:""}.</div>`;
+   <div class="sub" style="margin-top:5px">You answered ${plural(cprimary.definite,"question")} definitively${cprimary.unsure>0?` and left ${cprimary.unsure} as “not sure” — confirming ${cprimary.unsure===1?"it":"them"} will sharpen the score`:""}.${cprimary.sysPending>0?` ${cprimary.sysPending===1?"One system still needs":cprimary.sysPending+" systems still need"} details such as data quality or an owner.`:""}</div>`;
  // gates
  const gb=$("#gateBox"); const failMap=new Map(),unkMap=new Map();
  tracks.forEach(t=>{RESULTS.tracks[t].gateFails.forEach(q=>failMap.set(q.id,q));RESULTS.tracks[t].unknownCrit.forEach(q=>unkMap.set(q.id,q));});
@@ -1353,9 +1394,11 @@ function renderSysResults(){
  const host=$("#sysResultHost");
  if(state.systems.length===0){ host.innerHTML=`<p style="color:var(--muted)">You didn't add any systems. Go back and add your key systems for a sharper, systems-aware result.</p>`; return; }
  let html=`<table class="dim"><thead><tr><th>System</th><th>Type</th><th>Sensitivity</th><th>Ready?</th><th>Risks to note</th></tr></thead><tbody>`;
- state.systems.forEach(s=>{ const sc=systemScore(s),flags=systemFlags(s);
-   html+=`<tr><td><b>${esc(s.name||"(unnamed)")}</b></td><td>${esc(s.type)}</td><td>${esc(s.sens)}</td>
-     <td><span class="mini"><i style="width:${sc}%;background:${barColor(sc)}"></i></span> <b style="color:${barColor(sc)}">${sc}%</b></td>
+ state.systems.forEach(s=>{ const sc=systemScore(s),flags=systemFlags(s),miss=sysMissing(s);
+   const ready=sc===null?`<span class="sys-need">Not scored — needs ${esc(andList(miss.map(k=>SYS_FIELD_LABEL[k])))}</span>`
+     :`<span class="mini"><i style="width:${sc}%;background:${barColor(sc)}"></i></span> <b style="color:${barColor(sc)}">${sc}%</b>`;
+   html+=`<tr><td><b>${esc(s.name||"(unnamed)")}</b></td><td>${esc(s.type||"—")}</td><td>${esc(s.sens||"—")}</td>
+     <td>${ready}</td>
      <td style="font-size:12px;color:${flags.length?'#ff9c86':'var(--dim)'}">${flags.length?esc(flags.join("; ")):"—"}</td></tr>`; });
  html+=`</tbody></table>`; host.innerHTML=html;
 }
@@ -1388,7 +1431,16 @@ function buildRemediation(){
    if(worst>=100)return; if(worst>=70&&!q.crit)return;
    items.push({q,worst,pri:priorityOf(q,worst),impact:pointImpact(q,worst)});
  });
- state.systems.forEach(s=>{ const flags=systemFlags(s),sc=systemScore(s); if(flags.length===0&&sc>=70)return;
+ state.systems.forEach(s=>{
+   // Details still needed, or a suggested sensitivity not yet confirmed -> a "Confirm" item
+   const miss=sysMissing(s), sensUnconfirmed=!!(s.pre&&s.pre.sens&&s.sens);
+   if(miss.length||sensUnconfirmed){
+     const parts=[]; if(miss.length)parts.push(`set its ${andList(miss.map(k=>SYS_FIELD_LABEL[k]))}`);
+     if(sensUnconfirmed)parts.push(`confirm the suggested data sensitivity (${s.sens}) is right for how you use it`);
+     items.push({sys:true,confirm:true,name:s.name||"(unnamed system)",worst:null,flags:[],pri:{k:"unk",label:"Confirm",cls:"p-unk"},
+       fix:`${parts.join(", and ")}.${systemScore(s)===null?" It isn't scored until those details are set.":""}`.replace(/^./,c=>c.toUpperCase())});
+   }
+   const flags=systemFlags(s),sc=systemScore(s); if(sc===null)return; if(flags.length===0&&sc>=70)return;
    const crit=(s.sens==="High"||s.sens==="Critical")&&flags.length>0;
    items.push({sys:true,name:s.name||"(unnamed system)",worst:sc,flags,
      pri:crit?{k:"high",label:"High",cls:"p-high"}:{k:"med",label:"Medium",cls:"p-med"},
@@ -1410,7 +1462,7 @@ function renderRemediation(){
    html+=`<div class="phase">${ph.title} <small>· ${set.length} item${set.length>1?'s':''} · ${ph.note}</small></div>`;
    set.forEach(it=>{ const cls={crit:"crit",high:"high",med:"med",low:"low",unk:"unk"}[it.pri.k];
      if(it.sys){ html+=`<div class="rem-item ${cls}"><div class="rh"><p class="rt">System: ${esc(it.name)}</p><span class="pri ${it.pri.cls}">${it.pri.label}</span></div>
-       <p class="rf"><b>What to do:</b> ${esc(it.fix)}</p><p class="rmeta">Your systems · scored ${it.worst}/100</p></div>`;
+       <p class="rf"><b>What to do:</b> ${esc(it.fix)}</p><p class="rmeta">Your systems · ${it.confirm?"details needed from you":"scored "+it.worst+"/100"}</p></div>`;
      } else { const impact=it.unsure?`unknown — confirm to score it`:`potential +${it.impact} pts`;
        html+=`<div class="rem-item ${cls}"><div class="rh"><p class="rt">${tipify(it.q.q)}</p><span class="pri ${it.pri.cls}">${it.pri.label}</span></div>
        <p class="rf"><b>What to do:</b> ${tipify(it.q.fix)}</p><p class="rmeta">${esc(DIMS[it.q.dim].label)}${it.q.tier==="deep"?" · follow-up":""} · ${it.unsure?"you answered “not sure”":"scored "+it.worst+"/100"} · ${impact}${it.q.crit?' · must-fix':''}</p></div>`; } });
@@ -1433,12 +1485,14 @@ function exportReport(){
  const dimRows=dimsInOrder().map(d=>{const cells=tracks.map(t=>{const s=dimScoreT(d,t);return s===null?`<td>n/a</td>`:`<td><span class="pf-bar"><i style="width:${s}%;background:${barColor(s)}"></i></span> ${s}% · ${maturityLevel(s).n}/5</td>`;}).join("");
    return `<tr><td>${esc(DIMS[d].label)}</td>${cells}</tr>`;}).join("");
  const sysD=systemsDim();
- const sysRows=state.systems.map(s=>{const sc=systemScore(s),f=systemFlags(s);return `<tr><td>${esc(s.name||"(unnamed)")}</td><td>${esc(s.type)}</td><td>${esc(s.sens)}</td><td>${sc}%</td><td style="color:${f.length?'#c8322f':'#999'}">${esc(f.join("; ")||"—")}</td></tr>`;}).join("");
+ const sysRows=state.systems.map(s=>{const sc=systemScore(s),f=systemFlags(s),miss=sysMissing(s);
+   const ready=sc===null?`Not scored — needs ${esc(andList(miss.map(k=>SYS_FIELD_LABEL[k])))}`:`${sc}%`;
+   return `<tr><td>${esc(s.name||"(unnamed)")}</td><td>${esc(s.type||"—")}</td><td>${esc(s.sens||"—")}</td><td>${ready}</td><td style="color:${f.length?'#c8322f':'#999'}">${esc(f.join("; ")||"—")}</td></tr>`;}).join("");
  const regHtml=state.industries.slice().sort((a,b)=>a==="general"?-1:1).map(i=>REGS[i]?`<h4>${i==="general"?"General":esc(i[0].toUpperCase()+i.slice(1))}</h4>`+REGS[i].map(r=>`<div class="pf-reg"><b>${esc(r.n)}</b><div>${esc(r.s)}${r.u?` — ${esc(r.u)}`:""}</div></div>`).join(""):"").join("");
  let remHtml="";const phases=[{k:["crit"],t:"Do first — must-fix before going ahead",c:"#c8322f"},{k:["high"],t:"Then — build the foundations",c:"#c86e28"},{k:["med","unk","low"],t:"After that — strengthen and confirm",c:"#0e8c82"}];
  phases.forEach(ph=>{const set=items.filter(it=>ph.k.includes(it.pri.k));if(!set.length)return;remHtml+=`<h3 style="color:${ph.c}">${ph.t} (${set.length})</h3>`;
    set.forEach((it,i)=>{const title=it.sys?`System: ${esc(it.name)}`:esc(stripTips(it.q.q));const fix=it.sys?esc(it.fix):esc(stripTips(it.q.fix));
-     const meta=it.sys?`Your systems · ${it.pri.label} · ${it.worst}/100`:`${esc(DIMS[it.q.dim].label)} · ${it.pri.label} · ${it.unsure?"not sure":it.worst+"/100"}${it.q&&it.q.crit?' · must-fix':''}`;
+     const meta=it.sys?`Your systems · ${it.pri.label} · ${it.confirm?"details needed":it.worst+"/100"}`:`${esc(DIMS[it.q.dim].label)} · ${it.pri.label} · ${it.unsure?"not sure":it.worst+"/100"}${it.q&&it.q.crit?' · must-fix':''}`;
      remHtml+=`<div class="pf-rem"><b>${i+1}. ${title}</b><div class="pf-action"><b>What to do:</b> ${fix}</div><div class="pf-meta">${meta}</div></div>`;});});
  const primary=tracks[0]; const conf=confidence(primary);
  const html=`<!DOCTYPE html><html lang="en-AU"><head><meta charset="utf-8"><title>AI Readiness — ${esc(who)}</title><style>
