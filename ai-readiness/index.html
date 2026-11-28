@@ -140,6 +140,9 @@
   .rm{cursor:pointer;color:var(--dim);font-size:16px;border:none;background:none}
   .rm:hover{color:var(--red)}
   .syscards{display:none}
+  .sysadd{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 14px}
+  .sysadd .grow{flex:1;min-width:240px}
+  .secttitle:focus{outline:none}
   /* results */
   .exsum{background:linear-gradient(180deg,rgba(56,208,200,.07),transparent);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:14px}
   .gauges{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -987,7 +990,92 @@ window.addEventListener("beforeunload",e=>{ if(Object.keys(state.answers).length
 function answeredInDim(dim){ if(dim==="systems")return state.sysVisited; const qs=visibleQuestions().filter(q=>q.dim===dim); return qs.length>0&&qs.every(q=>state.answers[q.id]!==undefined); }
 function totalAnswered(){return visibleQuestions().filter(q=>state.answers[q.id]!==undefined).length;}
 
-const SYS_TYPES=["CRM","ERP / Finance","EHR / Clinical","Data warehouse / lake","HR / Payroll","E-commerce / Web","Email / Productivity","Custom application","Spreadsheets / manual","Other"];
+const SYS_TYPES=["CRM","ERP / Finance","EHR / Clinical","Data warehouse / lake","HR / Payroll","E-commerce / Web","Point of sale / payments","Core banking / trading","Student / learning system","Practice / case management","Records / document management","Email / Productivity","Custom application","Spreadsheets / manual","Other"];
+
+// Popular systems by industry, with their TYPICAL setup (users can adjust).
+// Data quality and ownership are organisation-specific, so they're left for the user to set.
+const SYS_IND_LABEL={general:"General / common",healthcare:"Healthcare",finance:"Finance & banking",government:"Government",retail:"Retail & e-commerce",education:"Education",profservices:"Professional services"};
+const SYS_CATALOG={
+ general:[
+  {name:"Microsoft 365",type:"Email / Productivity",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Google Workspace",type:"Email / Productivity",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Salesforce",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"HubSpot",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Xero",type:"ERP / Finance",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"MYOB",type:"ERP / Finance",hosting:"Hybrid",sens:"High",integ:"Good API"},
+  {name:"Microsoft Dynamics 365",type:"ERP / Finance",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"SAP S/4HANA",type:"ERP / Finance",hosting:"Hybrid",sens:"High",integ:"Good API"},
+  {name:"Oracle NetSuite",type:"ERP / Finance",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Employment Hero",type:"HR / Payroll",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Workday",type:"HR / Payroll",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Snowflake",type:"Data warehouse / lake",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Good API"},
+  {name:"Databricks",type:"Data warehouse / lake",hosting:"Cloud (IaaS/PaaS)",sens:"High",integ:"Good API"},
+  {name:"Excel / Google Sheets",type:"Spreadsheets / manual",hosting:"Hybrid",sens:"Moderate",integ:"Limited / exports"}
+ ],
+ healthcare:[
+  {name:"Best Practice (Bp Premier)",type:"EHR / Clinical",hosting:"On-premise",sens:"High",integ:"Limited / exports"},
+  {name:"MedicalDirector",type:"EHR / Clinical",hosting:"Hybrid",sens:"High",integ:"Limited / exports"},
+  {name:"Genie / Gentu",type:"EHR / Clinical",hosting:"Hybrid",sens:"High",integ:"Limited / exports"},
+  {name:"Halaxy",type:"EHR / Clinical",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
+  {name:"Epic",type:"EHR / Clinical",hosting:"Hybrid",sens:"Critical",integ:"Good API"},
+  {name:"Oracle Health (Cerner)",type:"EHR / Clinical",hosting:"Hybrid",sens:"Critical",integ:"Good API"},
+  {name:"HotDoc",type:"Other",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"}
+ ],
+ finance:[
+  {name:"Temenos",type:"Core banking / trading",hosting:"Hybrid",sens:"Critical",integ:"Good API"},
+  {name:"Finastra",type:"Core banking / trading",hosting:"Hybrid",sens:"Critical",integ:"Good API"},
+  {name:"nCino",type:"CRM",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Salesforce Financial Services Cloud",type:"CRM",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Iress Xplan",type:"CRM",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Bloomberg Terminal",type:"Other",hosting:"Cloud SaaS",sens:"Moderate",integ:"Limited / exports"}
+ ],
+ government:[
+  {name:"TechnologyOne",type:"ERP / Finance",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Civica Authority",type:"ERP / Finance",hosting:"Hybrid",sens:"High",integ:"Limited / exports"},
+  {name:"ServiceNow",type:"Other",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Salesforce Public Sector",type:"CRM",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"OpenText Content Manager (TRIM)",type:"Records / document management",hosting:"On-premise",sens:"High",integ:"Limited / exports"},
+  {name:"Objective ECM",type:"Records / document management",hosting:"Hybrid",sens:"High",integ:"Limited / exports"}
+ ],
+ retail:[
+  {name:"Shopify",type:"E-commerce / Web",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"WooCommerce",type:"E-commerce / Web",hosting:"Cloud (IaaS/PaaS)",sens:"Moderate",integ:"Good API"},
+  {name:"BigCommerce",type:"E-commerce / Web",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Adobe Commerce (Magento)",type:"E-commerce / Web",hosting:"Hybrid",sens:"Moderate",integ:"Good API"},
+  {name:"Lightspeed",type:"Point of sale / payments",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Square",type:"Point of sale / payments",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Klaviyo",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"},
+  {name:"Zendesk",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Good API"}
+ ],
+ education:[
+  {name:"Compass",type:"Student / learning system",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
+  {name:"Sentral",type:"Student / learning system",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
+  {name:"SEQTA",type:"Student / learning system",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
+  {name:"Schoolbox",type:"Student / learning system",hosting:"Hybrid",sens:"High",integ:"Limited / exports"},
+  {name:"Canvas LMS",type:"Student / learning system",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Moodle",type:"Student / learning system",hosting:"Hybrid",sens:"High",integ:"Good API"},
+  {name:"Google Classroom",type:"Student / learning system",hosting:"Cloud SaaS",sens:"High",integ:"Good API"}
+ ],
+ profservices:[
+  {name:"LEAP",type:"Practice / case management",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
+  {name:"Actionstep",type:"Practice / case management",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Clio",type:"Practice / case management",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"Xero Practice Manager",type:"Practice / case management",hosting:"Cloud SaaS",sens:"High",integ:"Good API"},
+  {name:"CCH iFirm",type:"Practice / case management",hosting:"Cloud SaaS",sens:"High",integ:"Limited / exports"},
+  {name:"iManage",type:"Records / document management",hosting:"Hybrid",sens:"High",integ:"Good API"},
+  {name:"NetDocuments",type:"Records / document management",hosting:"Cloud SaaS",sens:"High",integ:"Good API"}
+ ]
+};
+// Industry groups to offer: the user's selected industries first, then General.
+function sysCatalogGroups(){
+ const order=state.industries.filter(i=>i!=="general"&&SYS_CATALOG[i]); order.push("general");
+ return order.map(k=>({key:k,label:SYS_IND_LABEL[k],items:SYS_CATALOG[k]}));
+}
+function addPresetSystem(key,idx){
+ const p=SYS_CATALOG[key]&&SYS_CATALOG[key][idx]; if(!p)return;
+ if(state.systems.some(s=>s.name===p.name))return;
+ state.systems.push({name:p.name,type:p.type,hosting:p.hosting,sens:p.sens,integ:p.integ,qual:"Mixed",own:"Unclear"});
+}
 const SYS_HOST=["Cloud SaaS","Cloud (IaaS/PaaS)","On-premise","Hybrid","Unknown"];
 const SYS_SENS=["Low","Moderate","High","Critical"];
 const SYS_INTEG=["None / manual","Limited / exports","Good API","Fully integrated"];
@@ -1002,7 +1090,7 @@ function renderSurvey(){
    el.className="navitem"+(i===state.step?" active":""); el.setAttribute("role","button"); el.tabIndex=0;
    const label=d==="systems"?"Your systems":DIMS[d].label;
    el.innerHTML=`<span class="tick ${done?'done':''} ${d==='systems'?'sys':''}" aria-hidden="true">${done?'✓':(d==='systems'?'★':'')}</span><span>${esc(label)}</span>`;
-   const go=()=>{state.step=i;renderSurvey();}; el.addEventListener("click",go);
+   const go=()=>goStep(i); el.addEventListener("click",go);
    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}}); nav.appendChild(el); });
  const total=visibleQuestions().length, ans=totalAnswered();
  $("#topProg").style.width=(100*ans/Math.max(1,total))+"%";
@@ -1060,7 +1148,25 @@ function renderSystems(host){
    <p class="sectdesc">List the systems AI would touch. We rate each for how AI-ready it is and flag risks. This sharpens your Data, Technology and Oversight scores. You can skip it.</p>`;
  host.appendChild(head);
  const b=document.createElement("div"); b.className="banner v";
- b.innerHTML="Tip: add your <b>most important</b> systems (CRM, finance, clinical, main spreadsheets). Even 3–5 gives a much clearer picture."; host.appendChild(b);
+ b.innerHTML="Tip: pick your <b>most important</b> systems from the list below. We fill in their typical setup (type, where it runs, data sensitivity and how well they connect), so check those match yours. <b>Data quality</b> and <b>owner</b> are left for you to set, because only you can judge them. Even 3–5 systems gives a much clearer picture."; host.appendChild(b);
+ // Quick add: popular systems for the industries chosen on the setup page
+ const groups=sysCatalogGroups();
+ const added=new Set(state.systems.map(s=>s.name));
+ const quick=document.createElement("div"); quick.className="sysadd";
+ quick.innerHTML=`<div class="grow"><label class="fl" for="sysPreset" style="margin-top:0">Quick add a common system</label>
+   <select id="sysPreset"><option value="">Choose a system…</option>${groups.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map((it,idx)=>{const has=added.has(it.name);return `<option value="${g.key}|${idx}" ${has?"disabled":""}>${esc(it.name)}${has?" (added)":""} — ${esc(it.type)}</option>`;}).join("")}</optgroup>`).join("")}</select></div>
+   <button class="btn ghost sm" id="sysCustom" type="button">+ Add a custom system</button>`;
+ host.appendChild(quick);
+ quick.querySelector("#sysPreset").addEventListener("change",e=>{
+   const v=e.target.value; if(!v)return; const [k,idx]=v.split("|");
+   addPresetSystem(k,+idx); renderSurvey();
+   const sel=document.getElementById("sysPreset"); if(sel)sel.focus();
+ });
+ quick.querySelector("#sysCustom").addEventListener("click",()=>{
+   state.systems.push({name:"",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Limited / exports",qual:"Mixed",own:"Unclear"});
+   renderSurvey();
+   const n=state.systems.length-1; const inp=document.querySelector(`#sectionHost [data-sys][data-i="${n}"][data-k="name"]`); if(inp&&inp.offsetParent)inp.focus();
+ });
  const tblWrap=document.createElement("div"); tblWrap.style.overflowX="auto";
  const rows=state.systems.map((s,i)=>sysRow(s,i)).join("");
  tblWrap.innerHTML=`<table class="systbl"><thead><tr>
@@ -1071,9 +1177,6 @@ function renderSystems(host){
  const cards=document.createElement("div"); cards.className="syscards";
  cards.innerHTML=state.systems.map((s,i)=>sysCard(s,i)).join("")||`<p style="color:var(--dim)">No systems added yet.</p>`;
  host.appendChild(cards);
- const addBtn=document.createElement("button"); addBtn.className="btn ghost sm"; addBtn.style.marginTop="12px"; addBtn.textContent="+ Add a system";
- addBtn.addEventListener("click",()=>{ state.systems.push({name:"",type:"CRM",hosting:"Cloud SaaS",sens:"Moderate",integ:"Limited / exports",qual:"Mixed",own:"Unclear"}); renderSurvey(); });
- host.appendChild(addBtn);
  host.querySelectorAll("[data-sys]").forEach(el=>{ el.addEventListener(el.tagName==="INPUT"?"input":"change",()=>{
    const i=+el.dataset.i,k=el.dataset.k; state.systems[i][k]=el.value;
    if(k==="name"){ host.querySelectorAll(`#sc-${i},#scm-${i}`).forEach(x=>x.textContent=systemScore(state.systems[i])+"%"); return; }
@@ -1103,8 +1206,15 @@ function sysCard(s,i){ const sc=systemScore(s),flags=systemFlags(s),col=band(sc)
    ${flags.length?`<div class="sysflag" style="margin-top:8px">⚠ ${esc(flags.join("; "))}</div>`:''}
    <button class="rm" data-i="${i}" style="margin-top:8px" aria-label="Remove system">✕ remove</button></div>`;
 }
-$("#backBtn").addEventListener("click",()=>{if(state.step>0){state.step--;renderSurvey();}});
-$("#nextBtn").addEventListener("click",()=>{ const dims=state.visibleDims; if(state.step<dims.length-1){state.step++;renderSurvey();} else computeAndShowResults(); });
+// Section navigation: move to the top of the page and put focus on the new section heading
+function goStep(i){
+ state.step=i; renderSurvey();
+ window.scrollTo({top:0,behavior:prefersReduced()?"auto":"smooth"});
+ const h=document.querySelector("#sectionHost .secttitle");
+ if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+}
+$("#backBtn").addEventListener("click",()=>{ if(state.step>0) goStep(state.step-1); });
+$("#nextBtn").addEventListener("click",()=>{ const dims=state.visibleDims; if(state.step<dims.length-1) goStep(state.step+1); else computeAndShowResults(); });
 
 function wireTips(root){ (root||document).querySelectorAll(".tip").forEach(t=>{ if(t._wired)return; t._wired=true;
   t.addEventListener("click",e=>{ e.stopPropagation(); document.querySelectorAll(".tip.show").forEach(x=>{if(x!==t)x.classList.remove("show")}); t.classList.toggle("show"); }); }); }
