@@ -215,7 +215,24 @@
   :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:4px}
   @media(max-width:840px){.layout{grid-template-columns:1fr}.nav{position:static}.grid2,.intent,.gauges,.modeToggle{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  @media print{.privacy,.tabs,.nav,.rowbtns,canvas#stars{display:none!important}}
+  /* release notes banner */
+  .release{background:linear-gradient(90deg,rgba(244,183,64,.10),rgba(56,208,200,.07));border-bottom:1px solid var(--line);font-size:12.8px;color:var(--muted)}
+  .release[hidden]{display:none}
+  .rel-in{max-width:1160px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rel-tag{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.5px;color:#1a1204;background:var(--amber);padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .rel-text{flex:1;min-width:220px}
+  .rel-text b{color:var(--ink)}
+  .rel-more{background:none;border:1px solid var(--line);color:var(--amber);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .rel-more:hover{border-color:var(--amber)}
+  .rel-x{background:none;border:none;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 6px;font-family:inherit}
+  .rel-x:hover{color:var(--ink)}
+  .rel-body{max-width:1160px;margin:0 auto;padding:0 20px 12px}
+  .rel-body ul{margin:4px 0 8px 18px;padding:0}
+  .rel-body li{margin:3px 0}
+  .rel-body details summary{cursor:pointer;color:var(--cyan);margin-top:4px}
+  .rel-body details p{margin:8px 0 2px}
+  .rel-body details p b{color:var(--ink)}
+  @media print{.privacy,.release,.tabs,.nav,.rowbtns,canvas#stars{display:none!important}}
 </style>
 </head>
 <body>
@@ -228,6 +245,7 @@
   <span class="dot">•</span>
   <span>🇦🇺 Australia-focused.</span>
 </div>
+<div class="release" id="release" role="region" aria-label="What's new in this version"></div>
 <div class="wrap">
   <header class="top">
     <div class="logo" aria-hidden="true"></div>
@@ -1511,7 +1529,7 @@ function exportReport(){
    .disc{font-size:10.5px;color:#7a8a98;font-style:italic;margin-top:22px;border-top:1px solid #dbe2e8;padding-top:10px}
    @media print{body{margin:14px}}</style></head><body>
    <div class="hdr"><h1>AI Readiness Report</h1></div>
-   <div class="sub">${esc(who)} · ${esc(state.size)} · ${esc(state.industries.filter(i=>i!=="general").map(i=>i[0].toUpperCase()+i.slice(1)).join(", ")||"General")} · Australia · Approach: ${esc(state.risk)} · Data sensitivity: ${esc(state.sens)} · ${state.mode==="quick"?"Quick scan · ":""}Generated ${new Date().toLocaleDateString("en-AU")} · Content current as of ${CONTENT_DATE}</div>
+   <div class="sub">${esc(who)} · ${esc(state.size)} · ${esc(state.industries.filter(i=>i!=="general").map(i=>i[0].toUpperCase()+i.slice(1)).join(", ")||"General")} · Australia · Approach: ${esc(state.risk)} · Data sensitivity: ${esc(state.sens)} · ${state.mode==="quick"?"Quick scan · ":""}Generated ${new Date().toLocaleDateString("en-AU")} · Content current as of ${CONTENT_DATE} · AI Readiness Assessment v${APP_VERSION}</div>
    <div class="exsum">${stripTips(summaryText()).replace(/<[^>]+>/g,m=>m.match(/^<\/?b>$/)?m:"")}</div>
    <h2>Overall readiness</h2>${scoreRows}
    <p style="font-size:11.5px;color:#7a8a98;font-style:italic">Deliberately cautious and adjusted for your risk context. Must-fix items hold the score back until done. Confidence: ${conf.pct}% (${conf.unsure} answered “not sure”).</p>
@@ -1525,6 +1543,49 @@ function exportReport(){
  w.document.write(html);w.document.close();
 }
 
+// ---- release notes ----
+// UPDATE WITH EVERY DEPLOY: add a new entry at the top of CHANGELOG (newest first).
+const CHANGELOG=[
+ {v:"1.2",date:"28 November 2026",summary:"A smarter systems inventory: pick from 84 common systems, and confirm the details instead of us guessing them.",
+  items:[
+   "Quick-add from 84 common systems grouped by your industry, now including marketing and customer engagement, loyalty, messaging, integration and middleware, data and analytics, and mobile apps.",
+   "Product details we pre-fill (type, where it runs, API availability and a suggested data sensitivity) are marked for you to check, with a one-click “Looks right”.",
+   "Data quality and owner are yours to set, and a system isn't scored until they are.",
+   "“Connects?” is now “API available”, and each system has a clearer card layout.",
+   "Moving between sections now takes you to the top of the page."]},
+ {v:"1.1",date:"28 November 2026",summary:"Regulatory content brought up to date to November 2026.",
+  items:[
+   "Australia's 2026 shift toward mandatory AI Standards and a new AI safety regulator, with legislation expected from 2027.",
+   "Privacy Act rules on automated decision-making, which take effect on 10 December 2026.",
+   "The Tranche 2 privacy reform exposure draft, updated TGA guidance on AI as a medical device, and the Scams Prevention Framework.",
+   "A new question on getting ready for mandatory AI rules."]},
+ {v:"1.0",date:"14 August 2026",summary:"First public release.",items:[]}
+];
+const APP_VERSION=CHANGELOG[0].v;
+function renderRelease(){
+ const host=document.getElementById("release"); if(!host)return; const r=CHANGELOG[0];
+ const list=it=>it.length?`<ul>${it.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"";
+ host.innerHTML=`<div class="rel-in">
+   <span class="rel-tag">NEW · v${esc(r.v)}</span>
+   <span class="rel-text"><b>Updated ${esc(r.date)}:</b> ${esc(r.summary)}</span>
+   <button type="button" class="rel-more" aria-expanded="false" aria-controls="relBody">What changed</button>
+   <button type="button" class="rel-x" aria-label="Hide this update notice">✕</button></div>
+   <div class="rel-body" id="relBody" hidden>${list(r.items)}
+   ${CHANGELOG.length>1?`<details><summary>Earlier updates</summary>${CHANGELOG.slice(1).map(c=>`<p><b>v${esc(c.v)} · ${esc(c.date)}</b> — ${esc(c.summary)}</p>${list(c.items)}`).join("")}</details>`:""}</div>`;
+ const more=host.querySelector(".rel-more"), body=host.querySelector("#relBody");
+ more.addEventListener("click",()=>{ const open=body.hidden; body.hidden=!open; more.setAttribute("aria-expanded",String(open)); more.textContent=open?"Hide details":"What changed"; });
+ // Hidden for this visit only — nothing is saved, in keeping with the privacy promise
+ host.querySelector(".rel-x").addEventListener("click",()=>{ host.hidden=true; const m=document.getElementById("main"); if(m){m.setAttribute("tabindex","-1");m.focus({preventScroll:true});} });
+}
+// "What's new" links in the footer reopen the notice with details expanded
+document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-whatsnew]"); if(!a)return; e.preventDefault();
+ const host=document.getElementById("release"); host.hidden=false;
+ const more=host.querySelector(".rel-more"), body=host.querySelector("#relBody");
+ if(body.hidden){ body.hidden=false; more.setAttribute("aria-expanded","true"); more.textContent="Hide details"; }
+ window.scrollTo({top:0,behavior:prefersReduced()?"auto":"smooth"}); more.focus({preventScroll:true});
+});
+
 // ---- footer ----
 const SOURCES=`<a href="https://www.oaic.gov.au/privacy" target="_blank" rel="noopener noreferrer">OAIC (privacy)</a> · <a href="https://www.industry.gov.au/publications/voluntary-ai-safety-standard" target="_blank" rel="noopener noreferrer">AI safety standard</a> · <a href="https://www.apra.gov.au" target="_blank" rel="noopener noreferrer">APRA</a> · <a href="https://www.tga.gov.au/products/medical-devices/software-and-artificial-intelligence-ai" target="_blank" rel="noopener noreferrer">TGA</a> · <a href="https://www.digital.gov.au/ai/ai-in-government-policy" target="_blank" rel="noopener noreferrer">DTA AI policy</a>`;
 $("#globalFoot").innerHTML=
@@ -1532,7 +1593,9 @@ $("#globalFoot").innerHTML=
  `Not affiliated with any regulator. This is decision-support, <b>not legal, security or financial advice</b>; confirm obligations with a qualified professional.</div>`+
  `<div style="margin-top:6px"><b>Privacy:</b> Everything runs in your browser. No data is stored, sent, or tracked; there are no cookies or analytics. Refreshing clears your answers — use “Save my progress” to keep them on your own device.</div>`+
  `<div style="margin-top:6px"><b>Sources:</b> ${SOURCES}</div>`+
+ `<div style="margin-top:6px">Version ${APP_VERSION} · updated ${CHANGELOG[0].date} · <a href="#release" data-whatsnew>What's new</a></div>`+
  `<div style="margin-top:6px">Free to use and share. Feedback welcome.</div>`;
+renderRelease();
 
 // ---- starfield ----
 (function(){
